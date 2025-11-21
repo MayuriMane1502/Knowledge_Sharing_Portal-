@@ -1,0 +1,109 @@
+﻿@model IEnumerable<KnowledgeSharingPortal.Models.ViewModels.ArticleDetailViewModel>
+@using KnowledgeSharingPortal.Models.Entities
+
+@{
+    ViewData["Title"] = "My Articles";
+}
+
+<div class="container">
+    <h1 class="mb-4">My Articles</h1>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="mb-4">
+        <a asp-action="Create" class="btn btn-primary">Write New Article</a>
+        <a asp-action="MyArticleStatus" class="btn btn-outline-primary">View Article Status</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            <h5>No articles found</h5>
+            <p class="mb-0">You haven't created any articles yet.</p>
+            <a asp-action="Create" class="btn btn-primary mt-2">Create Your First Article</a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var article in Model)
+            {
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title">@article.Title</h5>
+                                <span class="badge @GetStatusBadgeClass(article.Status)">@article.Status</span>
+                            </div>
+                            <p class="card-text text-muted">@article.Summary</p>
+                            <div class="mb-2">
+                                @if (!string.IsNullOrEmpty(article.Category))
+                                {
+                                    <span class="badge bg-primary">@article.Category</span>
+                                }
+                            </div>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    Created: @article.CreatedAt.ToString("MMMM dd, yyyy")
+                                    @if (article.SubmittedAt.HasValue)
+                                    {
+                                    <br />
+                                    Submitted: @article.SubmittedAt.Value.ToString("MMMM dd, yyyy");
+                                    }
+                                </small>
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="text-muted">
+                                        <i class="fas fa-heart text-danger"></i> @article.LikeCount •
+                                        <i class="fas fa-comment text-info"></i> @article.CommentCount
+                                    </span>
+                                </div>
+                                <div>
+                                    <a asp-action="Details" asp-route-id="@article.ArticleId" class="btn btn-sm btn-outline-primary">View</a>
+                                    @if (article.Status == Article.ArticleStatus.Draft || article.Status == Article.ArticleStatus.Rejected)
+                                    {
+                                        <form asp-action="SubmitForApproval" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@article.ArticleId" />
+                                            <button type="submit" class="btn btn-sm btn-warning">
+                                                @(article.Status == Article.ArticleStatus.Rejected ? "Resubmit" : "Submit")
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@functions {
+    string GetStatusBadgeClass(Article.ArticleStatus status)
+    {
+        return status switch
+        {
+            Article.ArticleStatus.Draft => "bg-secondary",
+            Article.ArticleStatus.Pending => "bg-warning",
+            Article.ArticleStatus.Approved => "bg-success",
+            Article.ArticleStatus.Rejected => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+}

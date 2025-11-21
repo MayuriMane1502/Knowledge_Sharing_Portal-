@@ -1,0 +1,451 @@
+﻿@model KnowledgeSharingPortal.Models.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 fw-bold text-dark mb-1">Admin Dashboard</h1>
+            <p class="text-muted">Overview of your knowledge portal analytics</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Users" class="btn btn-outline-primary">
+                <i class="fas fa-users me-2"></i>Manage Users
+            </a>
+            <a asp-action="UserAnalytics" class="btn btn-primary">
+                <i class="fas fa-chart-bar me-2"></i>User Analytics
+            </a>
+        </div>
+    </div>
+
+    <!-- Key Metrics Cards - Updated: Removed Comments and Likes -->
+    <div class="row mb-4">
+        <!-- Total Users Card -->
+        <div class="col-xl-6 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="card-title text-muted mb-2">Total Users</h6>
+                            <h2 class="fw-bold text-primary mb-0">@Model.TotalUsers</h2>
+                            <small class="text-success">
+                                <i class="fas fa-arrow-up me-1"></i>12% growth
+                            </small>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 p-3 rounded">
+                            <i class="fas fa-users fa-2x text-primary"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3" style="height: 80px;">
+                        <canvas id="usersPieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Articles Card -->
+        <div class="col-xl-6 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="card-title text-muted mb-2">Total Articles</h6>
+                            <h2 class="fw-bold text-success mb-0">@Model.TotalArticles</h2>
+                            <small class="text-success">
+                                <i class="fas fa-arrow-up me-1"></i>8% growth
+                            </small>
+                        </div>
+                        <div class="bg-success bg-opacity-10 p-3 rounded">
+                            <i class="fas fa-file-alt fa-2x text-success"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3" style="height: 80px;">
+                        <canvas id="articlesBarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Activity Chart -->
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm h-90">
+                <div class="card-header bg-dark border-0 py-3">
+                    <h5 class="fw-bold mb-0">Recent Activity Overview</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <canvas id="activityBarChart" height="250"></canvas>
+                        </div>
+                        <div class="col-md-4">
+                            <canvas id="userRolesPieChart" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions & Recent Users -->
+        <div class="col-lg-4 mb-4">
+            <!-- Quick Actions -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-dark border-0 py-3">
+                    <h5 class="fw-bold mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a asp-action="Users" class="btn btn-outline-primary text-start py-2">
+                            <i class="fas fa-user-cog me-2"></i>User Management
+                        </a>
+                        <a asp-action="Roles" class="btn btn-outline-success text-start py-2">
+                            <i class="fas fa-user-tag me-2"></i>Role Management
+                        </a>
+                        <a asp-action="UserAnalytics" class="btn btn-outline-info text-start py-2">
+                            <i class="fas fa-chart-line me-2"></i>Advanced Analytics
+                        </a>
+                        <a asp-controller="Articles" asp-action="Index" class="btn btn-outline-secondary text-start py-2">
+                            <i class="fas fa-eye me-2"></i>View Public Site
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Users -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-dark border-0 py-3">
+                    <h5 class="fw-bold mb-0">Recent Users</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentUsers.Any())
+                    {
+                        foreach (var user in Model.RecentUsers)
+                        {
+                            <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                                <div class="flex-shrink-0">
+                                    <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <span class="fw-bold text-primary small">@user.FirstName[0]@user.LastName[0]</span>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="mb-0 fw-semibold">@user.FirstName @user.LastName</h6>
+                                    <small class="text-muted">@user.Email</small>
+                                </div>
+                                <div class="flex-shrink-0">
+                                    <small class="text-muted">@user.CreatedAt.ToString("MMM dd")</small>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center mb-0">No recent users</p>
+                    }
+                    <div class="text-center mt-3">
+                        <a asp-action="Users" class="btn btn-sm btn-outline-primary">View All Users</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Status -->
+    @* <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="fw-bold mb-0">System Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-2 col-6 mb-3">
+                            <div class="p-3 rounded-3 bg-success bg-opacity-10">
+                                <i class="fas fa-database fa-2x text-success mb-2"></i>
+                                <h5 class="fw-bold mb-1">100%</h5>
+                                <small class="text-muted">Database</small>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6 mb-3">
+                            <div class="p-3 rounded-3 bg-info bg-opacity-10">
+                                <i class="fas fa-server fa-2x text-info mb-2"></i>
+                                <h5 class="fw-bold mb-1">100%</h5>
+                                <small class="text-muted">Server</small>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6 mb-3">
+                            <div class="p-3 rounded-3 bg-primary bg-opacity-10">
+                                <i class="fas fa-network-wired fa-2x text-primary mb-2"></i>
+                                <h5 class="fw-bold mb-1">100%</h5>
+                                <small class="text-muted">Network</small>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6 mb-3">
+                            <div class="p-3 rounded-3 bg-warning bg-opacity-10">
+                                <i class="fas fa-shield-alt fa-2x text-warning mb-2"></i>
+                                <h5 class="fw-bold mb-1">100%</h5>
+                                <small class="text-muted">Security</small>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6 mb-3">
+                            <div class="p-3 rounded-3 bg-secondary bg-opacity-10">
+                                <i class="fas fa-hdd fa-2x text-secondary mb-2"></i>
+                                <h5 class="fw-bold mb-1">85%</h5>
+                                <small class="text-muted">Storage</small>
+                            </div>
+                        </div>
+                        <div class="col-md-2 col-6 mb-3">
+                            <div class="p-3 rounded-3 bg-success bg-opacity-10">
+                                <i class="fas fa-bolt fa-2x text-success mb-2"></i>
+                                <h5 class="fw-bold mb-1">100%</h5>
+                                <small class="text-muted">Performance</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> *@
+</div>
+
+<!-- Include Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Colors for charts
+        const colors = {
+            primary: '#007bff',
+            success: '#28a745',
+            info: '#17a2b8',
+            warning: '#ffc107',
+            danger: '#dc3545',
+            secondary: '#6c757d'
+        };
+
+        // Get chart data from server
+        const chartData = @Html.Raw(Json.Serialize(Model.ChartData));
+
+        // Helper function to ensure we have data
+        function ensureData(data, fallback) {
+            return data && data.length > 0 ? data : fallback;
+        }
+
+        // Users Pie Chart (Role Distribution)
+        const usersPieCtx = document.getElementById('usersPieChart').getContext('2d');
+        if (usersPieCtx) {
+            new Chart(usersPieCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ensureData(chartData.userRoleLabels, ['Admin', 'Moderator', 'Users', 'Guests']),
+                    datasets: [{
+                        data: ensureData(chartData.userRoleData, [2, 3, 45, 10]),
+                        backgroundColor: [
+                            colors.danger,
+                            colors.warning,
+                            colors.primary,
+                            colors.secondary,
+                            colors.info,
+                            colors.success
+                        ].slice(0, ensureData(chartData.userRoleLabels, ['Admin', 'Moderator', 'Users', 'Guests']).length),
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Articles Bar Chart (Monthly Growth)
+        const articlesBarCtx = document.getElementById('articlesBarChart').getContext('2d');
+        if (articlesBarCtx) {
+            new Chart(articlesBarCtx, {
+                type: 'bar',
+                data: {
+                    labels: ensureData(chartData.monthlyArticleLabels, ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan']),
+                    datasets: [{
+                        label: 'Articles',
+                        data: ensureData(chartData.monthlyArticleData, [15, 22, 18, 25, 30, 28]),
+                        backgroundColor: colors.success,
+                        borderColor: colors.success,
+                        borderWidth: 0,
+                        borderRadius: 4,
+                        barPercentage: 0.6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: {
+                            beginAtZero: true,
+                            grid: { borderDash: [3, 3] }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Activity Bar Chart (User Sign-ups/Logins) - For Recent Activity Overview
+        const activityBarCtx = document.getElementById('activityBarChart').getContext('2d');
+        if (activityBarCtx) {
+            new Chart(activityBarCtx, {
+                type: 'bar',
+                data: {
+                    labels: ensureData(chartData.monthlyActivityLabels, ['Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan']),
+                    datasets: [
+                        {
+                            label: 'Sign-ups',
+                            data: ensureData(chartData.monthlySignupData, [8, 12, 10, 15, 18, 20]),
+                            backgroundColor: colors.primary,
+                            borderRadius: 4,
+                            barPercentage: 0.6
+                        },
+                        {
+                            label: 'Logins',
+                            data: ensureData(chartData.monthlyLoginData, [25, 35, 30, 40, 45, 50]),
+                            backgroundColor: colors.success,
+                            borderRadius: 4,
+                            barPercentage: 0.6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 15
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { borderDash: [3, 3] },
+                            title: {
+                                display: true,
+                                text: 'Number of Users'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // User Roles Pie Chart - For Recent Activity Overview
+        const userRolesPieCtx = document.getElementById('userRolesPieChart').getContext('2d');
+        if (userRolesPieCtx) {
+            new Chart(userRolesPieCtx, {
+                type: 'pie',
+                data: {
+                    labels: ensureData(chartData.userRoleLabels, ['Admin', 'Moderator', 'Users', 'Guests']),
+                    datasets: [{
+                        data: ensureData(chartData.userRoleData, [2, 3, 45, 10]),
+                        backgroundColor: [
+                            colors.danger,
+                            colors.warning,
+                            colors.primary,
+                            colors.secondary
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                usePointStyle: true
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'User Role Distribution',
+                            position: 'top',
+                            padding: 10
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>
+
+<style>
+    .card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+        }
+
+    .bg-opacity-10 {
+        background-color: rgba(var(--bs-primary-rgb), 0.1) !important;
+    }
+
+    .border-bottom:not(:last-child) {
+        border-bottom: 1px solid #e9ecef !important;
+    }
+
+    .btn-outline-primary,
+    .btn-outline-success,
+    .btn-outline-info,
+    .btn-outline-secondary {
+        border: 1px solid #dee2e6;
+        transition: all 0.2s ease;
+    }
+
+        .btn-outline-primary:hover,
+        .btn-outline-success:hover,
+        .btn-outline-info:hover,
+        .btn-outline-secondary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+    /* Ensure charts have proper dimensions */
+    canvas {
+        max-width: 100%;
+        height: auto;
+    }
+
+    /* Recent Activity section specific styling */
+    #activityBarChart, #userRolesPieChart {
+        width: 100% !important;
+    }
+</style>

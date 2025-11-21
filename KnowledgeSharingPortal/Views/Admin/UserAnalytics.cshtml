@@ -1,0 +1,337 @@
+﻿@model KnowledgeSharingPortal.Models.ViewModels.UserAnalyticsViewModel
+
+@{
+    ViewData["Title"] = "User Analytics";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>User Analytics</h1>
+        <a asp-action="Dashboard" class="btn btn-outline-secondary">Back to Dashboard</a>
+    </div>
+
+    <!-- User Statistics Cards -->
+    <div class="row mb-4">
+        <!-- Total Users Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100 clickable-card"
+                 data-user-type="all"
+                 data-title="All Users"
+                 data-count="@Model.TotalUsers">
+                <div class="card-body text-center">
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-users fa-2x text-primary"></i>
+                    </div>
+                    <h2 class="fw-bold text-primary mb-1">@Model.TotalUsers</h2>
+                    <h6 class="text-muted mb-3">Total Users</h6>
+                    <small class="text-muted">Click to view all users</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Users Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100 clickable-card"
+                 data-user-type="active"
+                 data-title="Active Users"
+                 data-count="@Model.ActiveUsers">
+                <div class="card-body text-center">
+                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-user-check fa-2x text-success"></i>
+                    </div>
+                    <h2 class="fw-bold text-success mb-1">@Model.ActiveUsers</h2>
+                    <h6 class="text-muted mb-3">Active Users</h6>
+                    <small class="text-muted">Click to view active users</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Creators Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100 clickable-card"
+                 data-user-type="creators"
+                 data-title="Content Creators"
+                 data-count="@Model.UsersWithArticles">
+                <div class="card-body text-center">
+                    <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-edit fa-2x text-info"></i>
+                    </div>
+                    <h2 class="fw-bold text-info mb-1">@Model.UsersWithArticles</h2>
+                    <h6 class="text-muted mb-3">Content Creators</h6>
+                    <small class="text-muted">Click to view content creators</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Readers Only Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100 clickable-card"
+                 data-user-type="readers"
+                 data-title="Readers Only"
+                 data-count="@Model.ReadersOnly">
+                <div class="card-body text-center">
+                    <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-eye fa-2x text-warning"></i>
+                    </div>
+                    <h2 class="fw-bold text-warning mb-1">@Model.ReadersOnly</h2>
+                    <h6 class="text-muted mb-3">Readers Only</h6>
+                    <small class="text-muted">Click to view readers only</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Top Contributors -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="fw-bold mb-0">Top Contributors</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.TopContributors.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Articles</th>
+                                        <th>Comments</th>
+                                        <th>Likes</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var contributor in Model.TopContributors)
+                                    {
+                                        <tr>
+                                            <td>@contributor.UserName</td>
+                                            <td>@contributor.ArticlesCount</td>
+                                            <td>@contributor.CommentsCount</td>
+                                            <td>@contributor.LikesCount</td>
+                                            <td><strong>@contributor.TotalEngagement</strong></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No contributor data available.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="fw-bold mb-0">Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentActivity.Any())
+                    {
+                        foreach (var activity in Model.RecentActivity.Take(10))
+                        {
+                            <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                                <div>
+                                    <h6 class="mb-1">
+                                        @if (activity.Type == "Article")
+                                        {
+                                            <span class="badge bg-success me-2">Article</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-info me-2">Comment</span>
+                                        }
+                                        @activity.Title
+                                    </h6>
+                                    <small class="text-muted">By @activity.UserName</small>
+                                </div>
+                                <div>
+                                    <small class="text-muted">@activity.Date.ToString("MMM dd, HH:mm")</small>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">No recent activity.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- User List Modal -->
+<div class="modal fade" id="userListModal" tabindex="-1" aria-labelledby="userListModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="userListModalTitle">Users List</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-muted" id="userListCount">Showing 0 users</span>
+                    <div class="input-group" style="max-width: 300px;">
+                        <input type="text" id="userSearchInput" class="form-control" placeholder="Search users...">
+                        <button class="btn btn-outline-secondary" type="button" id="userSearchButton">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Status</th>
+                                <th>Member Since</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="userListTableBody">
+                            <!-- User list will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // User data from server
+            const userData = {
+                all: @Html.Raw(Json.Serialize(Model.AllUsers)),
+                active: @Html.Raw(Json.Serialize(Model.ActiveUsersList)),
+                creators: @Html.Raw(Json.Serialize(Model.ContentCreatorsList)),
+                readers: @Html.Raw(Json.Serialize(Model.ReadersOnlyList))
+            };
+
+            // Make cards clickable
+            const clickableCards = document.querySelectorAll('.clickable-card');
+            const userListModal = new bootstrap.Modal(document.getElementById('userListModal'));
+            const userListTableBody = document.getElementById('userListTableBody');
+            const userListModalTitle = document.getElementById('userListModalTitle');
+            const userListCount = document.getElementById('userListCount');
+            const userSearchInput = document.getElementById('userSearchInput');
+
+            clickableCards.forEach(card => {
+                card.style.cursor = 'pointer';
+                card.addEventListener('click', function() {
+                    const userType = this.getAttribute('data-user-type');
+                    const title = this.getAttribute('data-title');
+                    const count = this.getAttribute('data-count');
+
+                    showUserList(userType, title, count);
+                });
+
+                // Add hover effects
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                    this.style.transition = 'all 0.3s ease';
+                });
+
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+
+            function showUserList(userType, title, count) {
+                const users = userData[userType] || [];
+
+                // Update modal title and count
+                userListModalTitle.textContent = title;
+                userListCount.textContent = `Showing ${users.length} users`;
+
+                // Populate table
+                userListTableBody.innerHTML = '';
+
+                if (users.length === 0) {
+                    userListTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                <i class="fas fa-users fa-2x mb-2"></i>
+                                <p>No users found</p>
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    users.forEach(user => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${user.firstName} ${user.lastName}</td>
+                            <td>${user.email}</td>
+                            <td>
+                                ${user.isActive ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Inactive</span>'}
+                                ${user.emailConfirmed ? '<span class="badge bg-info ms-1">Verified</span>' : ''}
+                            </td>
+                            <td>${new Date(user.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
+                            <td>
+                                <a href="/Admin/UserDetails/${user.id}" class="btn btn-sm btn-outline-primary">View</a>
+                            </td>
+                        `;
+                        userListTableBody.appendChild(row);
+                    });
+                }
+
+                // Show modal
+                userListModal.show();
+            }
+
+            // Search functionality
+            userSearchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const rows = userListTableBody.getElementsByTagName('tr');
+
+                for (let row of rows) {
+                    const name = row.cells[0].textContent.toLowerCase();
+                    const email = row.cells[1].textContent.toLowerCase();
+
+                    if (name.includes(searchTerm) || email.includes(searchTerm)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                }
+            });
+
+            // Clear search when modal is hidden
+            userListModal._element.addEventListener('hidden.bs.modal', function() {
+                userSearchInput.value = '';
+            });
+        });
+    </script>
+}
+
+<style>
+    .clickable-card {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+        .clickable-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+        }
+
+    .card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .bg-opacity-10 {
+        background-color: rgba(var(--bs-primary-rgb), 0.1) !important;
+    }
+</style>

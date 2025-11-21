@@ -1,0 +1,364 @@
+﻿@model KnowledgeSharingPortal.Models.ViewModels.ArticleViewModel
+@using System.IO
+
+@{
+    ViewData["Title"] = "Edit Article";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h2 class="text-center mb-0">Edit Article</h2>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit" method="post" enctype="multipart/form-data" novalidate>
+                        <input type="hidden" asp-for="ArticleId" />
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <!-- Basic Article Information -->
+                        <div class="form-group mb-3">
+                            <label asp-for="Title" class="form-label"></label>
+                            <input asp-for="Title" class="form-control" />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Summary" class="form-label"></label>
+                            <textarea asp-for="Summary" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Summary" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Content" class="form-label"></label>
+                            <textarea asp-for="Content" class="form-control" rows="12"></textarea>
+                            <small class="form-text text-muted">Article content is optional.</small>
+                        </div>
+
+                        <!-- Tabs for Attachments and Links -->
+                        <ul class="nav nav-tabs mb-3" id="articleTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="attachments-tab" data-bs-toggle="tab" data-bs-target="#attachments" type="button" role="tab">
+                                    📎 Attachments
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="links-tab" data-bs-toggle="tab" data-bs-target="#links" type="button" role="tab">
+                                    🔗 External Links
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content" id="articleTabsContent">
+                            <!-- Attachments Tab -->
+                            <div class="tab-pane fade show active" id="attachments" role="tabpanel">
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Manage Attachments</h5>
+
+                                        <!-- Existing Attachments -->
+                                        @if (Model.ExistingAttachments != null && Model.ExistingAttachments.Any())
+                                        {
+                                            <div class="mb-4">
+                                                <h6 class="text-muted">Current Attachments</h6>
+                                                <div class="list-group">
+                                                    @foreach (var attachment in Model.ExistingAttachments)
+                                                    {
+                                                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                                                            <div class="d-flex align-items-center">
+                                                                <i class="fas @GetFileIcon(attachment.FileName) text-primary me-3"></i>
+                                                                <div>
+                                                                    <strong>@attachment.FileName</strong>
+                                                                    <br />
+                                                                    <small class="text-muted">
+                                                                        Size: @FormatFileSize(attachment.FileSize) •
+                                                                        Uploaded: @attachment.UploadedAt.ToString("MMM dd, yyyy") •
+                                                                        Type: @attachment.FileType
+                                                                    </small>
+                                                                </div>
+                                                            </div>
+                                                            <div class="d-flex align-items-center">
+                                                                <a href="@Url.Action("DownloadAttachment", "Articles", new { id = attachment.AttachmentId })"
+                                                                   class="btn btn-outline-success btn-sm me-2" target="_blank" title="Download @attachment.FileName">
+                                                                    <i class="fas fa-download me-1"></i> Download
+                                                                </a>
+                                                                <div class="form-check">
+                                                                    <input class="form-check-input" type="checkbox"
+                                                                           name="removeAttachmentIds"
+                                                                           value="@attachment.AttachmentId"
+                                                                           id="remove-@attachment.AttachmentId">
+                                                                    <label class="form-check-label text-danger" for="remove-@attachment.AttachmentId">
+                                                                        Remove
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <p class="text-muted">No attachments yet.</p>
+                                        }
+
+                                        <!-- Add New Attachments -->
+                                        <div class="mb-3">
+                                            <h6 class="text-muted">Add New Attachments</h6>
+                                            <input type="file" name="attachments" class="form-control" multiple accept="*/*" />
+                                            <small class="form-text text-muted">
+                                                <strong>Supported formats:</strong> All file types • <strong>MP4 limit:</strong> 50MB per file
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- External Links Tab -->
+                            <div class="tab-pane fade" id="links" role="tabpanel">
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Manage External Links</h5>
+
+                                        <!-- Existing Links -->
+                                        @if (Model.ExternalLinks != null && Model.ExternalLinks.Any())
+                                        {
+                                            <div class="mb-4">
+                                                <h6 class="text-muted">Current Links</h6>
+                                                <div class="list-group">
+                                                    @foreach (var link in Model.ExternalLinks)
+                                                    {
+                                                        <div class="list-group-item">
+                                                            <div class="d-flex justify-content-between align-items-start">
+                                                                <div class="flex-grow-1">
+                                                                    <h6 class="mb-1">
+                                                                        <a href="@link.Url" target="_blank" class="text-decoration-none">
+                                                                            @(string.IsNullOrEmpty(link.Title) ? link.Url : link.Title)
+                                                                            <i class="fas fa-external-link-alt ms-1"></i>
+                                                                        </a>
+                                                                    </h6>
+                                                                    @if (!string.IsNullOrEmpty(link.Description))
+                                                                    {
+                                                                        <p class="mb-1 text-muted">@link.Description</p>
+                                                                    }
+                                                                    <small class="text-muted">
+                                                                        Added: @link.AddedAt.ToString("MMM dd, yyyy")
+                                                                    </small>
+                                                                </div>
+                                                                <div class="form-check">
+                                                                    <input class="form-check-input" type="checkbox"
+                                                                           name="removeLinkIds"
+                                                                           value="@link.LinkId"
+                                                                           id="removelink-@link.LinkId">
+                                                                    <label class="form-check-label text-danger" for="removelink-@link.LinkId">
+                                                                        Remove
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <p class="text-muted">No external links yet.</p>
+                                        }
+
+                                        <!-- Add New Links -->
+                                        <div class="mb-3">
+                                            <h6 class="text-muted">Add New Links</h6>
+                                            <div id="links-container">
+                                                <div class="link-entry border rounded p-3 mb-3 bg-light">
+                                                    <div class="form-group mb-2">
+                                                        <label class="form-label">URL</label>
+                                                        <input type="url" name="linkUrls" class="form-control" placeholder="https://example.com" />
+                                                    </div>
+                                                    <div class="form-group mb-2">
+                                                        <label class="form-label">Title</label>
+                                                        <input type="text" name="linkTitles" class="form-control" placeholder="Link title (optional)" />
+                                                    </div>
+                                                    <div class="form-group mb-2">
+                                                        <label class="form-label">Description</label>
+                                                        <textarea name="linkDescriptions" class="form-control" rows="2" placeholder="Brief description (optional)"></textarea>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="addLinkField()">
+                                                <i class="fas fa-plus me-1"></i>Add Another Link
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Category and Tags -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Category" class="form-label"></label>
+                                    <input asp-for="Category" class="form-control" />
+                                    <span asp-validation-for="Category" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Tags" class="form-label"></label>
+                                    <input asp-for="Tags" class="form-control" />
+                                    <span asp-validation-for="Tags" class="text-danger"></span>
+                                    <small class="form-text text-muted">Separate tags with commas.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="form-group mt-4">
+                            <button type="submit" class="btn btn-warning btn-lg">
+                                <i class="fas fa-save"></i> Update Article
+                            </button>
+                            <a asp-action="Details" asp-route-id="@Model.ArticleId" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times-circle"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string FormatFileSize(long bytes)
+    {
+        string[] sizes = { "B", "KB", "MB", "GB" };
+        double len = bytes;
+        int order = 0;
+        while (len >= 1024 && order < sizes.Length - 1)
+        {
+            order++;
+            len = len / 1024;
+        }
+        return $"{len:0.##} {sizes[order]}";
+    }
+
+    string GetFileIcon(string fileName)
+    {
+        if (string.IsNullOrEmpty(fileName))
+            return "fa-file";
+
+        // Get file extension without using Path.GetExtension
+        var extension = "";
+        var lastDotIndex = fileName.LastIndexOf('.');
+        if (lastDotIndex >= 0 && lastDotIndex < fileName.Length - 1)
+        {
+            extension = fileName.Substring(lastDotIndex).ToLowerInvariant();
+        }
+
+        switch (extension)
+        {
+            case ".mp4":
+                return "fa-file-video";
+            case ".mp3":
+                return "fa-file-audio";
+            case ".pdf":
+                return "fa-file-pdf";
+            case ".doc":
+            case ".docx":
+                return "fa-file-word";
+            case ".xls":
+            case ".xlsx":
+                return "fa-file-excel";
+            case ".ppt":
+            case ".pptx":
+                return "fa-file-powerpoint";
+            case ".jpg":
+            case ".jpeg":
+            case ".png":
+            case ".gif":
+            case ".bmp":
+                return "fa-file-image";
+            case ".zip":
+            case ".rar":
+            case ".7z":
+                return "fa-file-archive";
+            case ".txt":
+                return "fa-file-alt";
+            case ".csv":
+                return "fa-file-csv";
+            default:
+                return "fa-file";
+        }
+    }
+}
+
+@section Scripts {
+    <script>
+        let linkIndex = 1;
+
+        function addLinkField() {
+            const container = document.getElementById('links-container');
+            const newLink = document.createElement('div');
+            newLink.className = 'link-entry border rounded p-3 mb-3 bg-light position-relative';
+            newLink.innerHTML = `
+                <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2" onclick="removeLink(this)">
+                    ✕
+                </button>
+                <div class="form-group mb-2">
+                    <label class="form-label">URL</label>
+                    <input type="url" name="linkUrls" class="form-control" placeholder="https://example.com" />
+                </div>
+                <div class="form-group mb-2">
+                    <label class="form-label">Title</label>
+                    <input type="text" name="linkTitles" class="form-control" placeholder="Link title (optional)" />
+                </div>
+                <div class="form-group mb-2">
+                    <label class="form-label">Description</label>
+                    <textarea name="linkDescriptions" class="form-control" rows="2" placeholder="Brief description (optional)"></textarea>
+                </div>
+            `;
+            container.appendChild(newLink);
+            linkIndex++;
+        }
+
+        function removeLink(button) {
+            button.closest('.link-entry').remove();
+        }
+
+        // Completely disable all validation for the form
+        document.addEventListener('DOMContentLoaded', function() {
+            // Remove any HTML5 validation
+            var form = document.querySelector('form');
+            if (form) {
+                form.setAttribute('novalidate', 'novalidate');
+
+                // Remove required attribute from content field
+                var contentField = form.querySelector('[name="Content"]');
+                if (contentField) {
+                    contentField.removeAttribute('required');
+                    contentField.removeAttribute('data-val');
+                    contentField.removeAttribute('data-val-required');
+                }
+
+                // Remove any jQuery validation if present
+                if (typeof jQuery !== 'undefined' && typeof jQuery.validator !== 'undefined') {
+                    jQuery.validator.setDefaults({ ignore: ':hidden, [name="Content"]' });
+                }
+            }
+        });
+
+        // Override form submission to ensure content is not validated
+        document.querySelector('form').addEventListener('submit', function(e) {
+            // Ensure content field is not blocking submission
+            var contentField = this.querySelector('[name="Content"]');
+            if (contentField) {
+                contentField.setCustomValidity('');
+            }
+
+            // Continue with normal form submission
+            return true;
+        });
+    </script>
+}

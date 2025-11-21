@@ -1,0 +1,149 @@
+﻿@model KnowledgeSharingPortal.Models.ViewModels.UserDetailViewModel
+
+@{
+    ViewData["Title"] = "User Details";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>User Details</h1>
+        <div>
+            <a asp-action="Users" class="btn btn-outline-secondary">Back to Users</a>
+            <a asp-action="EditUser" asp-route-id="@Model.Id" class="btn btn-primary">Edit User</a>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <!-- User Information -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">User Information</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Name:</dt>
+                        <dd class="col-sm-8">@Model.FirstName @Model.LastName</dd>
+
+                        <dt class="col-sm-4">Email:</dt>
+                        <dd class="col-sm-8">@Model.Email</dd>
+
+                        <dt class="col-sm-4">Username:</dt>
+                        <dd class="col-sm-8">@Model.UserName</dd>
+
+                        <dt class="col-sm-4">Status:</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.IsDeleted)
+                            {
+                                <span class="badge bg-secondary">Deactivated</span>
+                                <small class="text-muted d-block">Since @Model.DeletedAt?.ToString("MMM dd, yyyy")</small>
+                            }
+                            else if (Model.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Inactive</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Email Confirmed:</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.EmailConfirmed)
+                            {
+                                <span class="badge bg-success">Yes</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning">No</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Member Since:</dt>
+                        <dd class="col-sm-8">@Model.CreatedAt.ToString("MMMM dd, yyyy")</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <!-- Roles -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Roles</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Roles.Any())
+                    {
+                        foreach (var role in Model.Roles)
+                        {
+                            <span class="badge bg-primary me-2 mb-2" style="font-size: 1em;">@role</span>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">No roles assigned.</p>
+                    }
+                </div>
+            </div>
+
+            <!-- User Statistics -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">User Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <h4>@Model.ArticlesCount</h4>
+                            <small class="text-muted">Articles</small>
+                        </div>
+                        <div class="col-4">
+                            <h4>@Model.CommentsCount</h4>
+                            <small class="text-muted">Comments</small>
+                        </div>
+                        <div class="col-4">
+                            <h4>@Model.LikesCount</h4>
+                            <small class="text-muted">Likes</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Restoration Section for Deactivated Users -->
+    @if (Model.IsDeleted)
+    {
+        <div class="alert alert-warning mt-4">
+            <h5><i class="fas fa-exclamation-triangle me-2"></i>User Deactivated</h5>
+            <p class="mb-2">This user was deactivated on @Model.DeletedAt?.ToString("MMMM dd, yyyy").</p>
+            <form asp-action="RestoreUser" method="post" class="d-inline">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="btn btn-success"
+                        onclick="return confirm('Are you sure you want to restore this user? They will be able to log in again.')">
+                    <i class="fas fa-user-check me-2"></i>Restore User
+                </button>
+            </form>
+        </div>
+    }
+    <!-- Password Reset -->
+
+</div>

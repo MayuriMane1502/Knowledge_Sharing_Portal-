@@ -1,0 +1,325 @@
+﻿@model IEnumerable<KnowledgeSharingPortal.Models.ViewModels.UserViewModel>
+
+@{
+    ViewData["Title"] = "Manage Users";
+}
+
+<div class="container-fluid">
+
+    <!-- Success/Error Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Manage Users</h1>
+        <a asp-action="Dashboard" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" name="searchTerm" class="form-control" placeholder="Search users..." value="@ViewBag.SearchTerm">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fas fa-user-tag"></i>
+                        </span>
+                        <select name="roleFilter" class="form-select">
+                            <option value="">All Roles</option>
+                            @foreach (var role in ViewBag.Roles)
+                            {
+                                <option value="@role" selected="@(ViewBag.RoleFilter == role)">@role</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fas fa-filter"></i>
+                        </span>
+                        <select name="statusFilter" class="form-select">
+                            <option value="active" selected="@(ViewBag.StatusFilter == "active")">Active Users</option>
+                            <option value="inactive" selected="@(ViewBag.StatusFilter == "inactive")">Inactive Users</option>
+                            <option value="deactivated" selected="@(ViewBag.StatusFilter == "deactivated")">Deactivated Users</option>
+                            <option value="all" selected="@(ViewBag.StatusFilter == "all")">All Users</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search me-2"></i>Search
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-users me-2"></i>Users (@Model.Count())
+            </h5>
+        </div>
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Roles</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th width="150">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in Model)
+                            {
+                                <tr>
+                                    <td>@user.FirstName @user.LastName</td>
+                                    <td>@user.Email</td>
+                                    <td>
+                                        @foreach (var role in user.Roles)
+                                        {
+                                            <span class="badge bg-primary me-1">@role</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (user.IsDeleted)
+                                        {
+                                            <span class="badge bg-secondary">
+                                                <i class="fas fa-user-slash me-1"></i>Deactivated
+                                            </span>
+                                        }
+                                        else if (user.IsActive)
+                                        {
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check-circle me-1"></i>Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-times-circle me-1"></i>Inactive
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-calendar me-1 text-muted"></i>
+                                        @user.CreatedAt.ToString("MMM dd, yyyy")
+                                    </td>
+                                    <td>
+                                        <div class="d-flex gap-2 justify-content-center">
+                                            <!-- View Button - Always visible -->
+                                            <a asp-action="UserDetails" asp-route-id="@user.Id"
+                                               class="btn btn-outline-primary btn-sm action-btn"
+                                               title="View User Details">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+
+                                            <!-- Edit Button - Only for active/inactive users -->
+                                            @if (!user.IsDeleted)
+                                            {
+                                                <a asp-action="EditUser" asp-route-id="@user.Id"
+                                                   class="btn btn-outline-warning btn-sm action-btn"
+                                                   title="Edit User">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                            }
+
+                                            <!-- Action Buttons based on status -->
+                                            @if (user.IsDeleted)
+                                            {
+                                                <!-- Restore Button for deleted users -->
+                                                <form asp-action="RestoreUser" method="post" class="d-inline">
+                                                    <input type="hidden" name="id" value="@user.Id" />
+                                                    <button type="submit"
+                                                            class="btn btn-outline-success btn-sm action-btn"
+                                                            title="Restore User"
+                                                            onclick="return confirm('Are you sure you want to restore this user?\n\nThis will:\n• Reactivate their account\n• Allow them to log in again\n• Restore all access')">
+                                                        <i class="fas fa-user-check"></i>
+                                                    </button>
+                                                </form>
+
+                                                <!-- Permanent Delete Button (Optional) -->
+                                                <form asp-action="DeleteUser" method="post" class="d-inline">
+                                                    <input type="hidden" name="id" value="@user.Id" />
+                                                    <button type="submit"
+                                                            class="btn btn-outline-danger btn-sm action-btn"
+                                                            title="Permanently Delete User"
+                                                            onclick="return confirm('⚠️ WARNING: This will PERMANENTLY delete the user and all their data!\n\nThis action cannot be undone.\n\nAre you absolutely sure?')">
+                                                        <i class="fas fa-trash-alt"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <!-- Deactivate Button for active users -->
+                                                <form asp-action="SoftDeleteUser" method="post" class="d-inline">
+                                                    <input type="hidden" name="id" value="@user.Id" />
+                                                    <button type="submit"
+                                                            class="btn btn-outline-danger btn-sm action-btn"
+                                                            title="Deactivate User"
+                                                            onclick="return confirm('Are you sure you want to deactivate this user?\n\nThis will:\n• Lock their account\n• Preserve their data\n• Prevent future login')">
+                                                        <i class="fas fa-user-slash"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle fa-2x mb-3"></i>
+                    <h5>No users found</h5>
+                    <p class="mb-0">No users match your search criteria.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Enhanced Action Buttons Styling */
+    .action-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        border: 2px solid;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .action-btn:hover::before {
+            left: 100%;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+        }
+
+    /* Specific button colors with better contrast */
+    .btn-outline-primary {
+        color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+    .btn-outline-warning {
+        color: var(--warning-color);
+        border-color: var(--warning-color);
+    }
+
+        .btn-outline-warning:hover {
+            background-color: var(--warning-color);
+            color: var(--dark-color);
+            border-color: var(--warning-color);
+        }
+
+    .btn-outline-danger {
+        color: var(--danger-color);
+        border-color: var(--danger-color);
+    }
+
+        .btn-outline-danger:hover {
+            background-color: var(--danger-color);
+            color: white;
+            border-color: var(--danger-color);
+        }
+
+    /* Restore button styling */
+    .btn-outline-success {
+        color: var(--success-color);
+        border-color: var(--success-color);
+    }
+
+        .btn-outline-success:hover {
+            background-color: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+        }
+
+    /* Status filter badges */
+    .status-filter {
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .status-filter:hover {
+            transform: translateY(-2px);
+        }
+    /* Table action column styling */
+    table td:last-child {
+        padding: 0.75rem 0.5rem;
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 768px) {
+        .action-btn {
+            width: 32px;
+            height: 32px;
+        }
+
+        .d-flex.gap-2 {
+            gap: 0.5rem !important;
+        }
+    }
+</style>

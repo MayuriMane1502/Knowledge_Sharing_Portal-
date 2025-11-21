@@ -1,0 +1,174 @@
+﻿@model KnowledgeSharingPortal.Models.ViewModels.ArticleViewModel
+@using System.IO
+@{
+    ViewData["Title"] = "Write New Article";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="text-center">Write New Article</h2>
+                </div>
+                <div class="card-body">
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <form asp-action="Create" method="post" enctype="multipart/form-data" id="createArticleForm">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Title" class="form-label">Title *</label>
+                            <input asp-for="Title" class="form-control" placeholder="Enter article title" />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Summary" class="form-label">Summary *</label>
+                            <textarea asp-for="Summary" class="form-control" rows="3" placeholder="Brief summary of your article"></textarea>
+                            <span asp-validation-for="Summary" class="text-danger"></span>
+                            <small class="form-text text-muted">A short description that will appear in article listings.</small>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Content" class="form-label">Content</label>
+                            <textarea asp-for="Content" class="form-control optional-field" rows="12" placeholder="Write your article content here... (Optional)"></textarea>
+                            <small class="form-text text-muted">Article content is optional. You can leave this blank.</small>
+                        </div>
+
+                        <!-- Your existing tabs and other form elements -->
+                        <ul class="nav nav-tabs mb-3" id="myTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="attachments-tab" data-bs-toggle="tab" data-bs-target="#attachments" type="button" role="tab">
+                                    📎 Attachments
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="external-links-tab" data-bs-toggle="tab" data-bs-target="#external-links" type="button" role="tab">
+                                    🔗 External Links
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content" id="myTabContent">
+                            <!-- Attachments Tab -->
+                            <div class="tab-pane fade show active" id="attachments" role="tabpanel">
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <h5>Upload Documents</h5>
+                                        <p class="text-muted">You can upload any type of file (PDF, Word, Excel, Images, ZIP, MP3, MP4, etc.)</p>
+                                        <input type="file" name="attachments" class="form-control" multiple />
+                                        <small class="text-muted d-block mt-2">
+                                            <strong>Supported formats:</strong> All file types • <strong>MP4 limit:</strong> 50MB
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- External Links Tab -->
+                            <div class="tab-pane fade" id="external-links" role="tabpanel">
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <h5>Add External Resources</h5>
+                                        <p class="text-muted">Add links to related articles, videos, or other online resources</p>
+                                        <div id="links-container">
+                                            <!-- Your existing links container -->
+                                            <div class="border rounded p-3 mb-3 bg-light">
+                                                <div class="mb-2">
+                                                    @* <label class="form-label">URL <span class="text-danger">*</span></label>
+                                                    <input type="url" name="linkUrls" class="form-control" placeholder="https://example.com" required /> *@
+                                                    <label class="form-label">URL</label> <!-- Remove required asterisk -->
+                                                    <input type="url" name="linkUrls" class="form-control" placeholder="https://example.com" />
+                                                </div>
+                                                <div class="mb-2">
+                                                    <label class="form-label">Title</label>
+                                                    <input type="text" name="linkTitles" class="form-control" placeholder="Link title (optional)" />
+                                                </div>
+                                                <div class="mb-2">
+                                                    <label class="form-label">Description</label>
+                                                    <textarea name="linkDescriptions" class="form-control" rows="2" placeholder="Brief description (optional)"></textarea>
+                                                </div>
+                                        </div>
+                                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="addLink()">
+                                            <i class="fas fa-plus me-1"></i>Add Another Link
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Category" class="form-label">Category *</label>
+                                    <input asp-for="Category" class="form-control" placeholder="e.g., Technology, Programming, Design" />
+                                    <span asp-validation-for="Category" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Tags" class="form-label">Tags</label>
+                                    <input asp-for="Tags" class="form-control" placeholder="e.g., csharp, dotnet, mvc, entity-framework" />
+                                    <span asp-validation-for="Tags" class="text-danger"></span>
+                                    <small class="form-text text-muted">Separate tags with commas.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary">Create Article</button>
+                            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Completely disable validation for optional fields
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('createArticleForm');
+
+            // Remove all validation attributes from optional fields
+            const contentField = document.querySelector('[name="Content"]');
+            if (contentField) {
+                contentField.removeAttribute('data-val');
+                contentField.removeAttribute('data-val-required');
+                contentField.classList.add('optional-field');
+            }
+
+            // Override form submission
+            form.addEventListener('submit', function(e) {
+                // Clear any validation on optional fields
+                const optionalFields = form.querySelectorAll('.optional-field');
+                optionalFields.forEach(field => {
+                    field.setCustomValidity('');
+                });
+
+                // Allow form to submit normally
+                return true;
+            });
+        });
+
+        function addLink() {
+            // Your existing addLink function
+        }
+    </script>
+}

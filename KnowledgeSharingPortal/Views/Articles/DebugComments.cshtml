@@ -1,0 +1,17 @@
+﻿@{
+    ViewData["Title"] = "Debug Comments";
+}
+
+<div class="container">
+    <h1>Debug Comments</h1>
+    <p>Article ID: @ViewBag.ArticleId</p>
+    <p>Current Comments Count: @ViewBag.CommentsCount</p>
+
+    <form asp-action="Comment" method="post">
+        <input type="hidden" name="ArticleId" value="@ViewBag.ArticleId" />
+        <div class="mb-3">
+            <textarea name="Content" class="form-control" rows="3" placeholder="Test comment"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Test Post Comment</button>
+    </form>
+</div>

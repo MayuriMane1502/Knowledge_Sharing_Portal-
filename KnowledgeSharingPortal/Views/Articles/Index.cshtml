@@ -1,0 +1,558 @@
+﻿@using KnowledgeSharingPortal.Models.Entities
+@model IEnumerable<KnowledgeSharingPortal.Models.ViewModels.ArticleDetailViewModel>
+
+@{
+    ViewData["Title"] = "Knowledge Sharing Portal";
+}
+
+@functions {
+    string GetStatusBadgeClass(Article.ArticleStatus status)
+    {
+        return status switch
+        {
+            Article.ArticleStatus.Draft => "bg-secondary",
+            Article.ArticleStatus.Pending => "bg-warning",
+            Article.ArticleStatus.Approved => "bg-success",
+            Article.ArticleStatus.Rejected => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 hed">
+            <h1>Knowledge Sharing Portal</h1>
+            <p class="lead">Share and discover knowledge within our community</p>
+        </div>
+
+        <div class="col-md-4 d-flex justify-content-end align-items-center gap-2 overflow-auto flex-nowrap">
+            @if (User.Identity.IsAuthenticated)
+            {
+                <a asp-action="Create" class="btn btn-purple btn-shadow btn-ripple btn-scale">Write New Article</a>
+                <a asp-action="MyArticles" class="btn btn-outline-primary">My Articles</a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-action="Pending" class="btn btn-warning">Pending Articles</a>
+                }
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login" class="btn btn-purple btn-shadow btn-ripple btn-scale">Login to Write Article</a>
+            }
+        </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="search-section purple-shadow">
+        <form method="get" class="row g-3">
+            <div class="col-md-6">
+                <input type="text" name="searchTerm" class="form-control" placeholder="Search articles..." value="@ViewBag.SearchTerm">
+            </div>
+            <div class="col-md-4">
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    @if (ViewBag.Categories != null)
+                    {
+                        foreach (var category in ViewBag.Categories)
+                        {
+                            <option value="@category" selected="@(ViewBag.SelectedCategory == category)">@category</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-purple w-100 btn-shadow btn-ripple btn-scale">Search</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Horizontal Slider Section -->
+    <div class="slider-container">
+        <div class="slider-header">
+            <h2 class="slider-title">Featured Articles</h2>
+        </div>
+
+        <!-- Position arrows on left & right of slider -->
+        <button class="slider-arrow left-arrow">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <button class="slider-arrow right-arrow">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+
+        <div class="articles-slider" id="articlesSlider">
+            @if (Model.Any())
+            {
+                foreach (var article in Model)
+                {
+                    <div class="article-card">
+                        <div class="article-image">
+                            @{
+                                var icons = new[] { "fas fa-code", "fas fa-paint-brush", "fas fa-laptop-code", "fas fa-chart-line", "fas fa-lightbulb", "fas fa-rocket" };
+                                var randomIcon = icons[new Random().Next(icons.Length)];
+                            }
+                            <i class="@randomIcon"></i>
+                        </div>
+                        <div class="article-content">
+                            <h3 class="article-title">
+                                <a asp-action="Details" asp-route-id="@article.ArticleId" class="text-decoration-none">@article.Title</a>
+                                <span class="badge @GetStatusBadgeClass(article.Status)">@article.Status</span>
+                            </h3>
+                            <p class="article-summary">@article.Summary</p>
+                            <div class="d-flex flex-wrap gap-2 mb-2">
+                                @if (!string.IsNullOrEmpty(article.Category))
+                                {
+                                    <span class="badge bg-primary">@article.Category</span>
+                                }
+                                @if (!string.IsNullOrEmpty(article.Tags))
+                                {
+                                    foreach (var tag in article.Tags.Split(','))
+                                    {
+                                        <span class="badge bg-secondary">@tag.Trim()</span>
+                                    }
+                                }
+                            </div>
+                            <div class="article-meta">
+                                <small class="text-muted">
+                                    <i class="fas fa-heart text-danger"></i> @article.LikeCount &nbsp;
+                                    <i class="fas fa-comment text-info"></i> @article.CommentCount
+                                </small>
+                                <small class="text-muted">
+                                    By @article.AuthorName
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    <!-- Show All Articles Button -->
+    <div class="show-all-section">
+        <button id="showAllBtn" class="btn btn-purple btn-shadow btn-ripple btn-scale">
+            <i class="fas fa-list me-2"></i>Show All Articles
+        </button>
+    </div>
+
+    <!-- All Articles Section (Initially Hidden) -->
+    <div id="allArticlesSection" class="hidden">
+        @if (Model.Any())
+        {
+            // Group articles by category
+            var categories = Model.GroupBy(a => a.Category).OrderBy(g => g.Key);
+
+            foreach (var categoryGroup in categories)
+            {
+                <div class="category-section">
+                    <h3 class="category-title">@categoryGroup.Key</h3>
+
+                    @foreach (var article in categoryGroup)
+                    {
+                        <div class="card mb-4">
+                            <div class="card-body purple-shadow">
+                                <div class="row">
+                                    <div class="col-md-10">
+                                        <h3 class="card-title">
+                                            <a asp-action="Details" asp-route-id="@article.ArticleId" class="text-decoration-none">@article.Title</a>
+                                        </h3>
+                                        <p class="card-text text-muted">@article.Summary</p>
+                                        <div class="d-flex flex-wrap gap-2 mb-2">
+                                            @if (!string.IsNullOrEmpty(article.Category))
+                                            {
+                                                <span class="badge bg-primary">@article.Category</span>
+                                            }
+                                            @if (!string.IsNullOrEmpty(article.Tags))
+                                            {
+                                                foreach (var tag in article.Tags.Split(','))
+                                                {
+                                                    <span class="badge bg-secondary">@tag.Trim()</span>
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 text-end">
+                                        <small class="text-muted">
+                                            <i class="fas fa-heart text-danger"></i> @article.LikeCount<br>
+                                            <i class="fas fa-comment text-info"></i> @article.CommentCount
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-md-6">
+                                        <small class="text-muted">
+                                            By @article.AuthorName • @article.CreatedAt.ToString("MMM dd, yyyy")
+                                        </small>
+                                    </div>
+                                    <div class="col-md-6 text-end">
+                                        <a asp-action="Details" asp-route-id="@article.ArticleId" class="btn btn-purple btn-sm btn-shadow btn-ripple btn-scale">
+                                            Read More
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        }
+    </div>
+
+    <!-- No Articles Message -->
+    @if (!Model.Any())
+    {
+        <div id="noArticlesMessage" class="no-articles">
+            <h4>No articles found</h4>
+            <p>Be the first to share your knowledge!</p>
+            @if (User.Identity.IsAuthenticated)
+            {
+                <a asp-action="Create" class="btn btn-purple">Write Your First Article</a>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Register" class="btn btn-purple">Join Now to Write Articles</a>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    /*
+          This page now relies on the theme variables defined in the layout:
+          - layout defines variables under :root and [data-theme="..."]
+          - we use those variables here with sensible fallbacks
+        */
+
+    /* fallbacks use the previous local values so page still looks fine if layout variables are absent */
+    :root { /* keep an empty :root so CSS is valid; all values come from layout's :root and [data-theme] selectors */
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--body-bg, var(--background-color, #F4F4F5));
+        color: var(--body-color, var(--text-color, #1f1f1f));
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    .hed {
+        user-select: none;
+    }
+
+    /* Headings */
+    h1, h2, h3, .slider-title {
+        color: var(--heading-color, var(--primary-dark, #59359d));
+        font-weight: 700;
+    }
+
+    /* Buttons */
+    .btn-purple {
+        background-color: var(--primary-color, #6f42c1);
+        border: none;
+        color: var(--text-light, #fff);
+        border-radius: 6px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+        .btn-purple:hover {
+            background-color: var(--primary-dark, #59359d);
+            box-shadow: 0 6px 20px rgba(111, 66, 193, 0.25);
+            transform: translateY(-2px);
+        }
+
+    .btn-shadow {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Search Section */
+    .search-section {
+        background: var(--card-bg, #fff);
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin: 1.5rem 0 2rem 0;
+        border: 1px solid var(--card-border, var(--border-color, #e0e0e0));
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+        .search-section input,
+        .search-section select {
+            border-radius: 6px;
+            border-color: var(--card-border, var(--border-color, #e0e0e0));
+            background-color: var(--input-bg, var(--card-bg, #fff));
+            color: var(--input-color, var(--body-color, #1f1f1f));
+        }
+
+        .search-section button {
+            font-weight: 500;
+        }
+
+    /* Slider */
+    .slider-container {
+        position: relative;
+        margin: 2rem 0;
+        padding: 1rem 0;
+    }
+
+    .slider-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        user-select: none;
+    }
+
+    .articles-slider {
+        display: flex;
+        overflow-x: auto;
+        gap: 1.5rem;
+        padding: 1rem 0.5rem;
+        scroll-behavior: smooth;
+        scrollbar-width: thin;
+        scrollbar-color: var(--primary-color, #6f42c1) transparent;
+    }
+
+        .articles-slider::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .articles-slider::-webkit-scrollbar-thumb {
+            background-color: var(--primary-color, #6f42c1);
+            border-radius: 8px;
+        }
+
+    /* Article Card */
+    .article-card {
+        min-width: 300px;
+        background: var(--card-bg, #fff);
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        border: 1px solid var(--card-border, #e0e0e0);
+        transition: all 0.3s ease;
+        color: var(--card-text, var(--body-color, #1f1f1f));
+    }
+
+        .article-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 6px 20px rgba(111, 66, 193, 0.12);
+        }
+
+    .article-image {
+        height: 160px;
+        background: linear-gradient(135deg, var(--primary-color, #6f42c1), var(--secondary-color, #9f7aea));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-light, #fff);
+        font-size: 3rem;
+    }
+
+    .article-content {
+        padding: 1.25rem;
+    }
+
+    .article-title a {
+        color: var(--heading-color, var(--primary-dark, #59359d));
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .article-title a:hover {
+            color: var(--primary-color, #6f42c1);
+        }
+
+    .article-summary {
+        color: var(--text-muted, #6c757d);
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .article-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.85rem;
+        color: var(--text-muted, #6c757d);
+    }
+
+    /* Position slider arrows */
+    .slider-arrow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 10;
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        border: none;
+        cursor: pointer;
+        background: var(--arrow-bg, #f0eefc);
+        color: var(--heading-color, #59359d);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        transition: 0.3s ease;
+    }
+
+        .slider-arrow:hover {
+            background: var(--primary-color, #6f42c1);
+            color: var(--text-light, #fff);
+            transform: translateY(-50%) scale(1.15);
+        }
+
+    .left-arrow {
+        left: -15px;
+    }
+
+    .right-arrow {
+        right: -15px;
+    }
+
+    .badge {
+        font-size: 0.75rem;
+        border-radius: 8px;
+        padding: 0.4em 0.6em;
+    }
+
+    .bg-primary {
+        background: var(--primary-color, #6f42c1) !important;
+    }
+
+    .bg-secondary {
+        background: var(--secondary-color, #9f7aea) !important;
+        color: var(--text-light, #fff);
+    }
+
+    .slider-btn {
+        background: var(--arrow-bg, #f0eefc);
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--heading-color, #59359d);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+        .slider-btn:hover {
+            background: var(--primary-color, #6f42c1);
+            color: var(--text-light, #fff);
+            transform: scale(1.1);
+        }
+
+    .hidden {
+        display: none !important;
+    }
+
+    .category-section {
+        margin-bottom: 3rem;
+    }
+
+    .category-title {
+        font-size: 1.4rem;
+        font-weight: 600;
+        margin-bottom: 1.2rem;
+        padding-bottom: 0.3rem;
+        border-bottom: 2px solid var(--primary-color, #6f42c1);
+        display: inline-block;
+        color: var(--heading-color, #59359d);
+    }
+
+    .card {
+        background-color: var(--card-bg, #fff);
+        border: 1px solid var(--card-border, #e0e0e0);
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(111, 66, 193, 0.12);
+        }
+
+    .no-articles {
+        text-align: center;
+        padding: 3rem;
+        background: var(--card-bg, #fff);
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        color: var(--text-muted, #6c757d);
+    }
+
+    .show-all-section {
+        text-align: center;
+        margin: 3rem 0;
+    }
+
+    .fade-in {
+        animation: fadeIn 0.5s ease-in;
+    }
+
+    @@keyframes fadeIn {
+        from
+
+    {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+
+    }
+</style>
+
+<script>
+    // Toggle View
+    function toggleView() {
+        const sliderContainer = document.querySelector('.slider-container');
+        const showAllBtn = document.getElementById('showAllBtn');
+        const allArticlesSection = document.getElementById('allArticlesSection');
+
+        if (allArticlesSection.classList.contains('hidden')) {
+            sliderContainer.style.display = 'none';
+            allArticlesSection.classList.remove('hidden');
+            allArticlesSection.classList.add('fade-in');
+            showAllBtn.innerHTML = '<i class="fas fa-th-large me-2"></i>Show Featured Articles';
+        } else {
+            sliderContainer.style.display = 'block';
+            allArticlesSection.classList.add('hidden');
+            showAllBtn.innerHTML = '<i class="fas fa-list me-2"></i>Show All Articles';
+        }
+    }
+
+    // Slider Navigation
+    function initSliderNavigation() {
+        const slider = document.getElementById('articlesSlider');
+        const prevBtn = document.querySelector('.left-arrow');
+        const nextBtn = document.querySelector('.right-arrow');
+
+        if (!slider || !prevBtn || !nextBtn) return;
+
+        prevBtn.addEventListener('click', () => {
+            slider.scrollBy({ left: -350, behavior: 'smooth' });
+        });
+
+        nextBtn.addEventListener('click', () => {
+            slider.scrollBy({ left: 350, behavior: 'smooth' });
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        initSliderNavigation();
+        const showAllBtn = document.getElementById('showAllBtn');
+        if (showAllBtn) {
+            showAllBtn.addEventListener('click', toggleView);
+        }
+    });
+</script>

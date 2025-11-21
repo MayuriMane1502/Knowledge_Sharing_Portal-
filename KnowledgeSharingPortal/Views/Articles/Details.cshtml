@@ -1,0 +1,483 @@
+﻿@model KnowledgeSharingPortal.Models.ViewModels.ArticleDetailViewModel
+@using System.IO
+@using KnowledgeSharingPortal.Models.Entities
+
+@{
+    ViewData["Title"] = Model?.Title ?? "Article Details";
+}
+
+<div class="container mt-4">
+    <!-- Success/Error Messages -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- NULL CHECK - This prevents the entire page from crashing -->
+    @if (Model == null)
+    {
+        <div class="alert alert-danger">
+            <h4>Article Not Found</h4>
+            <p>The requested article could not be found.</p>
+            <a asp-action="Index" class="btn btn-primary">Back to Articles</a>
+        </div>
+        return;
+    }
+
+    <article>
+        <!-- Article Details Card -->
+        <div class="card">
+            <div class="card-body">
+                <h1 class="card-title">@Model.Title</h1>
+
+                <!-- Article Status Badge -->
+                <div class="mb-3">
+                    @switch (Model.Status)
+                    {
+                        case Article.ArticleStatus.Draft:
+                            <span class="badge bg-secondary">Draft</span>
+                            break;
+                        case Article.ArticleStatus.Pending:
+                            <span class="badge bg-warning">Pending Review</span>
+                            break;
+                        case Article.ArticleStatus.Approved:
+                            <span class="badge bg-success">Approved</span>
+                            break;
+                        case Article.ArticleStatus.Rejected:
+                            <span class="badge bg-danger">Rejected</span>
+                            break;
+                        default:
+                            <span class="badge bg-secondary">@Model.Status.ToString()</span>
+                            break;
+                    }
+
+                    @if (Model.Status == Article.ArticleStatus.Rejected && !string.IsNullOrEmpty(Model.RejectionReason))
+                    {
+                        <div class="alert alert-warning mt-2">
+                            <strong>Rejection Reason:</strong> @Model.RejectionReason
+                        </div>
+                    }
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <small class="text-muted">
+                            By <strong>@Model.AuthorName</strong> •
+                            Created on @Model.CreatedAt.ToString("MMMM dd, yyyy") •
+                            Last updated @Model.UpdatedAt.ToString("MMMM dd, yyyy")
+                        </small>
+
+                        <!-- Approval Timeline -->
+                        @if (Model.SubmittedAt.HasValue)
+                        {
+                            <br />
+                            <small class="text-muted">
+                                Submitted for approval: @Model.SubmittedAt.Value.ToString("MMMM dd, yyyy")
+                            </small>
+                        }
+                        @if (Model.ApprovedAt.HasValue)
+                        {
+                            <br />
+                            <small class="text-muted">
+                                Approved: @Model.ApprovedAt.Value.ToString("MMMM dd, yyyy")
+                            </small>
+                        }
+                        @if (Model.RejectedAt.HasValue)
+                        {
+                            <br />
+                            <small class="text-muted">
+                                Rejected: @Model.RejectedAt.Value.ToString("MMMM dd, yyyy")
+                            </small>
+                        }
+                    </div>
+                    <div>
+                        <!-- Article Actions -->
+                        @if (User.Identity.IsAuthenticated && User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value == Model.AuthorId)
+                        {
+                            <div class="btn-group gap-2" role="group">
+                                <a asp-action="Edit" asp-route-id="@Model.ArticleId" class="btn btn-sm btn-outline-secondary">Edit</a>
+
+                                <!-- Submit for Approval Button -->
+                                @if (Model.Status == Article.ArticleStatus.Draft || Model.Status == Article.ArticleStatus.Rejected)
+                                {
+                                    <form asp-action="SubmitForApproval" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@Model.ArticleId" />
+                                        <button type="submit" class="btn btn-sm btn-warning">
+                                            @(Model.Status == Article.ArticleStatus.Rejected ? "Resubmit" : "Submit for Approval")
+                                        </button>
+                                    </form>
+                                }
+
+                                <form asp-action="Delete" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@Model.ArticleId" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Are you sure you want to delete this article?')">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        }
+
+                        <!-- Admin Actions -->
+                        @if (User.IsInRole("Admin") && Model.Status == Article.ArticleStatus.Pending)
+                        {
+                            <div class="btn-group gap-2" role="group">
+                                <form asp-action="Approve" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@Model.ArticleId" />
+                                    <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                </form>
+                                <button type="button" class="btn btn-sm btn-danger"
+                                        data-bs-toggle="modal" data-bs-target="#rejectModal">
+                                    Reject
+                                </button>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.Category) || !string.IsNullOrEmpty(Model.Tags))
+                {
+                    <div class="mb-4">
+                        @if (!string.IsNullOrEmpty(Model.Category))
+                        {
+                            <span class="badge bg-primary">@Model.Category</span>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.Tags))
+                        {
+                            foreach (var tag in Model.Tags.Split(','))
+                            {
+                                <span class="badge bg-secondary">@tag.Trim()</span>
+                            }
+                        }
+                    </div>
+                }
+
+                <!-- Article Summary -->
+                @if (!string.IsNullOrEmpty(Model.Summary))
+                {
+                    <div class="alert alert-info mb-4">
+                        <strong>Summary:</strong> @Model.Summary
+                    </div>
+                }
+
+                <!-- FIXED: Content section with null check -->
+                <div class="article-content mb-4">
+                    @if (string.IsNullOrEmpty(Model.Content))
+                    {
+                        <p class="text-muted"><em>No content provided for this article.</em></p>
+                    }
+                    else
+                    {
+                        @Html.Raw(Model.Content.Replace("\n", "<br>"))
+                    }
+                </div>
+
+                <!-- Like and Comment Stats -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <form asp-action="Like" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@Model.ArticleId" />
+                                <button type="submit" class="btn btn-sm @(Model.IsLikedByCurrentUser ? "btn-danger" : "btn-outline-danger")">
+                                    <i class="fas fa-heart"></i> @Model.LikeCount
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="btn btn-sm btn-outline-secondary">
+                                <i class="fas fa-heart"></i> @Model.LikeCount
+                            </span>
+                        }
+
+                        <span class="btn btn-sm btn-outline-info ms-2">
+                            <i class="fas fa-comment"></i> @Model.CommentCount
+                        </span>
+
+                        <span class="btn btn-sm btn-outline-secondary ms-2">
+                            <i class="fas fa-eye"></i> @Model.ViewCount
+                        </span>
+
+                    </div>
+
+                    <!-- Visibility Notice -->
+                    @if (Model.Status != Article.ArticleStatus.Approved)
+                    {
+                        <div class="alert alert-warning py-1 mb-0">
+                            <small>
+                                <i class="fas fa-eye-slash"></i>
+                                This article is @Model.Status.ToString().ToLower() and not visible to public.
+                            </small>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Attachments Section -->
+        @if (Model.Attachments != null && Model.Attachments.Any())
+        {
+            <div class="card mt-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-paperclip"></i> Attachments (@Model.Attachments.Count)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        @foreach (var attachment in Model.Attachments)
+                        {
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas @GetFileIcon(attachment.FileName) fa-2x text-primary me-3"></i>
+                                    <div>
+                                        <h6 class="mb-1">@attachment.FileName</h6>
+                                        <small class="text-muted">
+                                            Size: @FormatFileSize(attachment.FileSize) •
+                                            Uploaded: @attachment.UploadedAt.ToString("MMM dd, yyyy") •
+                                            Type: @attachment.FileType
+                                        </small>
+                                    </div>
+                                </div>
+                                <div>
+                                    @if (User.Identity.IsAuthenticated)
+                                    {
+                                        <a href="@Url.Action("DownloadAttachment", "Articles", new { id = attachment.AttachmentId })"
+                                           class="btn btn-success btn-sm"
+                                           title="Download @attachment.FileName"
+                                           style="min-width: 100px;">
+                                            <i class="fas fa-download me-1"></i> Download
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-secondary btn-sm" onclick="alert('Please login to download attachments')">
+                                            <i class="fas fa-lock me-1"></i> Login to Download
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- External Links Section -->
+        @if (Model.ExternalLinks != null && Model.ExternalLinks.Any())
+        {
+            <div class="card mt-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-external-link-alt me-2"></i>External Resources
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        @foreach (var link in Model.ExternalLinks)
+                        {
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">
+                                        <a href="@link.Url" target="_blank" class="text-decoration-none" rel="noopener noreferrer">
+                                            @if (string.IsNullOrEmpty(link.Title))
+                                            {
+                                                @link.Url
+                                            }
+                                            else
+                                            {
+                                                @link.Title
+                                            }
+                                            <i class="fas fa-external-link-alt ms-1 small"></i>
+                                        </a>
+                                    </h6>
+                                    <small class="text-muted">@link.AddedAt.ToString("MMM dd, yyyy")</small>
+                                </div>
+                                @if (!string.IsNullOrEmpty(link.Description))
+                                {
+                                    <p class="mb-1 text-muted">@link.Description</p>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Comments Section -->
+        @if (Model.Status == Article.ArticleStatus.Approved)
+        {
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Comments (@Model.CommentCount)</h5>
+                </div>
+                <div class="card-body">
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <form asp-action="AddComment" method="post">
+                            <input type="hidden" name="articleId" value="@Model.ArticleId" />
+                            <div class="mb-3">
+                                <label for="commentText" class="form-label">Add a comment:</label>
+                                <textarea name="commentText" class="form-control" rows="3" placeholder="Write your comment here..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Post Comment</button>
+                        </form>
+                        <hr>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <a asp-controller="Account" asp-action="Login" class="btn btn-primary">Login</a> to post comments.
+                        </div>
+                        <hr>
+                    }
+
+                    @if (Model.Comments == null || !Model.Comments.Any())
+                    {
+                        <p class="text-muted">No comments yet. Be the first to comment!</p>
+                    }
+                    else
+                    {
+                        foreach (var comment in Model.Comments)
+                        {
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <h6 class="card-subtitle mb-2 text-muted">@comment.UserName</h6>
+                                        <small class="text-muted">@comment.CreatedAt.ToString("MMM dd, yyyy HH:mm")</small>
+                                    </div>
+                                    <p class="card-text">@comment.Content</p>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="card mt-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Comments</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        Comments are only available for approved articles.
+                    </div>
+                </div>
+            </div>
+        }
+    </article>
+
+    <div class="mt-4">
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Articles
+        </a>
+
+        @if (User.Identity.IsAuthenticated && User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value == Model.AuthorId)
+        {
+            <a asp-action="MyArticles" class="btn btn-outline-primary ms-2">
+                <i class="fas fa-list"></i> My Articles
+            </a>
+        }
+    </div>
+</div>
+
+<!-- Reject Modal for Admin -->
+@if (User.IsInRole("Admin") && Model.Status == Article.ArticleStatus.Pending)
+{
+    <div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="rejectModalLabel">Reject Article</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form asp-action="Reject" method="post">
+                    <div class="modal-body">
+                        <input type="hidden" name="id" value="@Model.ArticleId" />
+                        <div class="mb-3">
+                            <label for="rejectionReason" class="form-label">Rejection Reason:</label>
+                            <textarea name="rejectionReason" class="form-control" rows="4"
+                                  placeholder="Please provide a reason for rejecting this article..." required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Reject Article</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@functions {
+    string FormatFileSize(long bytes)
+    {
+        string[] sizes = { "B", "KB", "MB", "GB" };
+        double len = bytes;
+        int order = 0;
+        while (len >= 1024 && order < sizes.Length - 1)
+        {
+            order++;
+            len = len / 1024;
+        }
+        return $"{len:0.##} {sizes[order]}";
+    }
+
+    string GetFileIcon(string fileName)
+    {
+        if (string.IsNullOrEmpty(fileName))
+            return "fa-file";
+
+        var extension = "";
+        var lastDotIndex = fileName.LastIndexOf('.');
+        if (lastDotIndex >= 0 && lastDotIndex < fileName.Length - 1)
+        {
+            extension = fileName.Substring(lastDotIndex).ToLowerInvariant();
+        }
+
+        switch (extension)
+        {
+            case ".pdf":
+                return "fa-file-pdf";
+            case ".doc":
+            case ".docx":
+                return "fa-file-word";
+            case ".xls":
+            case ".xlsx":
+                return "fa-file-excel";
+            case ".ppt":
+            case ".pptx":
+                return "fa-file-powerpoint";
+            case ".jpg":
+            case ".jpeg":
+            case ".png":
+            case ".gif":
+            case ".bmp":
+                return "fa-file-image";
+            case ".zip":
+            case ".rar":
+            case ".7z":
+                return "fa-file-archive";
+            case ".txt":
+                return "fa-file-alt";
+            case ".csv":
+                return "fa-file-csv";
+            default:
+                return "fa-file";
+        }
+    }
+}

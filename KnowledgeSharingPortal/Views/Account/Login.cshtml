@@ -1,0 +1,191 @@
+﻿@model KnowledgeSharingPortal.Models.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="container-fluid">
+    <div class="row min-vh-100">
+        <!-- Left Side - Login Form -->
+        <div class="col-md-6 d-flex align-items-center justify-content-center"
+             style="background-color: var(--card-bg, #ffffff);">
+            <div class="w-100" style="max-width: 420px;">
+                <div class="text-center mb-5">
+                    <h1 class="h3 fw-bold" style="color: var(--heading-color, var(--body-color, #111));">Login</h1>
+                    <p class="text-muted">Enter your account details</p>
+                </div>
+
+                <form asp-action="Login" method="post" class="needs-validation" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <!-- Username/Email Field -->
+                    <div class="form-group mb-4">
+                        <label asp-for="Email" class="form-label fw-semibold" style="color: var(--body-color, #111);">Email</label>
+                        <div class="input-group">
+                            <span class="input-group-text"
+                                  style="background-color: var(--input-bg, #ffffff); border-color: var(--input-border, #ced4da);">
+                                <i class="fas fa-envelope text-muted"></i>
+                            </span>
+                            <input asp-for="Email" class="form-control border-start-0 ps-0"
+                                   placeholder="Enter your email" />
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="form-group mb-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <label asp-for="Password" class="form-label fw-semibold" style="color: var(--body-color, #111);">Password</label>
+                            <a asp-action="ForgotPassword" class="text-decoration-none small"
+                               style="color: var(--primary-color, #6f42c1);">Forgot Password?</a>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-group-text"
+                                  style="background-color: var(--input-bg, #ffffff); border-color: var(--input-border, #ced4da);">
+                                <i class="fas fa-lock text-muted"></i>
+                            </span>
+                            <input asp-for="Password" type="password" class="form-control border-start-0 ps-0" placeholder="Enter your password" />
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Remember Me Checkbox -->
+                    <div class="form-group mb-4">
+                        <div class="form-check">
+                            <input asp-for="RememberMe" class="form-check-input" />
+                            <label asp-for="RememberMe" class="form-check-label">Remember me</label>
+                        </div>
+                    </div>
+
+                    <!-- Login Button -->
+                    <div class="form-group mb-4">
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold"
+                                style="
+                                    font-size: 1.05rem;
+                                    background-color: var(--primary-color, #6f42c1);
+                                    border-color: var(--primary-color, #6f42c1);
+                                ">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login
+                        </button>
+                    </div>
+
+                    <!-- Sign Up Link -->
+                    <div class="text-center">
+                        <p class="text-muted mb-0">Don't have an account?</p>
+                        <a asp-action="Register" class="text-decoration-none fw-semibold"
+                           style="color: var(--primary-color, #6f42c1);">Sign up</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Side - Welcome Section -->
+        <div class="col-md-6 d-flex align-items-center justify-content-center text-white"
+             style="background: linear-gradient(135deg, var(--primary-color, #667eea) 0%, var(--secondary-color, #764ba2) 100%);">
+            <!-- Welcome Content -->
+            <div class="text-center px-4">
+                <div class="mb-4">
+                    <i class="fas fa-share-alt fa-4x mb-3 opacity-75" style="color: var(--text-light, #ffffff);"></i>
+                </div>
+                <h2 class="display-5 fw-bold mb-3" style="color: var(--text-light, #fff);">Welcome to Knowledge Portal</h2>
+                <p class="lead opacity-90" style="color: var(--text-light, #fff);">Login to access your account and share knowledge with our community</p>
+
+                <!-- Features List -->
+                <div class="mt-5 text-start d-inline-block">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="fas fa-check-circle me-3 opacity-75" style="color: var(--text-light, #fff);"></i>
+                        <span style="color: var(--text-light, #fff);">Secure email authentication</span>
+                    </div>
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="fas fa-check-circle me-3 opacity-75" style="color: var(--text-light, #fff);"></i>
+                        <span style="color: var(--text-light, #fff);">OTP-based password recovery</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-check-circle me-3 opacity-75" style="color: var(--text-light, #fff);"></i>
+                        <span style="color: var(--text-light, #fff);">Enterprise-grade security</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // Add form validation styling
+        document.addEventListener('DOMContentLoaded', function() {
+            const forms = document.querySelectorAll('.needs-validation');
+
+            Array.from(forms).forEach(form => {
+                form.addEventListener('submit', event => {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        });
+    </script>
+}
+
+<style>
+    .divider {
+        position: relative;
+    }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--card-border, #dee2e6);
+        }
+
+    .btn-outline-primary:hover {
+        background-color: var(--info-color, #0078d4);
+        color: var(--text-light, #fff);
+        border-color: var(--info-color, #0078d4);
+    }
+
+    /* Make the left column inputs and text match theme */
+    .form-control {
+        background-color: var(--input-bg, #ffffff);
+        color: var(--input-color, var(--body-color, #111));
+        border-color: var(--input-border, #ced4da);
+    }
+
+    .form-label {
+        color: var(--body-color, #111);
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 767.98px) {
+        .col-md-6 {
+            min-height: auto;
+        }
+
+        .divider::before, .divider::after {
+            display: none;
+        }
+    }
+</style>

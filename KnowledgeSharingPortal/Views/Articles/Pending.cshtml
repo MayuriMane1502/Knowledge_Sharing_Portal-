@@ -1,0 +1,103 @@
+﻿@* @model IEnumerable<PendingArticleViewModel> *@
+@model IEnumerable<KnowledgeSharingPortal.Models.ViewModels.PendingArticleViewModel>
+@using KnowledgeSharingPortal.Models.Entities
+
+@{
+    ViewData["Title"] = "Pending Articles";
+}
+
+<div class="container">
+    <h1 class="mb-4">Pending Articles for Approval</h1>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            <h5>No pending articles</h5>
+            <p class="mb-0">There are no articles waiting for approval.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var article in Model)
+            {
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">@article.Title</h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text"><strong>Summary:</strong> @article.Summary</p>
+                            <p class="card-text"><strong>Category:</strong> @article.Category</p>
+                            <p class="card-text"><strong>Author:</strong> @article.AuthorName</p>
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    Submitted: @article.SubmittedAt.ToString("MMM dd, yyyy HH:mm")
+                                </small>
+                            </p>
+                        </div>
+                        <div class="card-footer">
+                            <div class="d-flex justify-content-between">
+                                <a asp-action="Details" asp-route-id="@article.ArticleId"
+                                   class="btn btn-outline-primary btn-sm">Review</a>
+                                <div>
+                                    <form asp-action="Approve" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@article.ArticleId" />
+                                        <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                    </form>
+                                    <button type="button" class="btn btn-danger btn-sm"
+                                            data-bs-toggle="modal" data-bs-target="#rejectModal-@article.ArticleId">
+                                        Reject
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reject Modal for each article -->
+                <div class="modal fade" id="rejectModal-@article.ArticleId" tabindex="-1" aria-labelledby="rejectModalLabel-@article.ArticleId" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="rejectModalLabel-@article.ArticleId">Reject Article</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <form asp-action="Reject" method="post">
+                                <div class="modal-body">
+                                    <input type="hidden" name="id" value="@article.ArticleId" />
+                                    <div class="mb-3">
+                                        <label for="rejectionReason-@article.ArticleId" class="form-label">Rejection Reason:</label>
+                                        <textarea name="rejectionReason" class="form-control" rows="4"
+                                          id="rejectionReason-@article.ArticleId"
+                                          placeholder="Please provide a reason for rejecting this article..." required></textarea>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-danger">Reject Article</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

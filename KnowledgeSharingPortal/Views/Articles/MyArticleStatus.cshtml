@@ -1,0 +1,114 @@
+﻿@model IEnumerable<KnowledgeSharingPortal.Models.ViewModels.ArticleStatusViewModel>
+@using KnowledgeSharingPortal.Models.Entities
+
+@{
+    ViewData["Title"] = "My Article Status";
+}
+
+<div class="container">
+    <h1 class="mb-4">My Article Status</h1>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            <h5>No articles found</h5>
+            <p class="mb-0">You haven't submitted any articles for approval yet.</p>
+            <a asp-action="Create" class="btn btn-primary mt-2">Create Your First Article</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                        <th>Last Action</th>
+                        <th>Reason</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var article in Model)
+                    {
+                        <tr>
+                            <td>@article.Title</td>
+                            <td>
+                                @switch (article.Status)
+                                {
+                                    case Article.ArticleStatus.Draft:
+                                        <span class="badge bg-secondary">Draft</span>
+                                        break;
+                                    case Article.ArticleStatus.Pending:
+                                        <span class="badge bg-warning">Pending Review</span>
+                                        break;
+                                    case Article.ArticleStatus.Approved:
+                                        <span class="badge bg-success">Approved</span>
+                                        break;
+                                    case Article.ArticleStatus.Rejected:
+                                        <span class="badge bg-danger">Rejected</span>
+                                        break;
+                                    default:
+                                        <span class="badge bg-secondary">@article.Status.ToString()</span>
+                                        break;
+                                }
+                            </td>
+                            <td>@article.SubmittedAt.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                @if (article.ApprovedAt.HasValue)
+                                {
+                                    <text>Approved: @article.ApprovedAt.Value.ToString("MMM dd, yyyy")</text>
+                                }
+                                else if (article.RejectedAt.HasValue)
+                                {
+                                    <text>Rejected: @article.RejectedAt.Value.ToString("MMM dd, yyyy")</text>
+                                }
+                                else
+                                {
+                                    <text>Waiting</text>
+                                }
+                            </td>
+                            <td>@(article.RejectionReason ?? "-")</td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@article.ArticleId" class="btn btn-sm btn-outline-primary">View</a>
+                                @if (article.Status == Article.ArticleStatus.Draft || article.Status == Article.ArticleStatus.Rejected)
+                                {
+                                    <form asp-action="SubmitForApproval" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@article.ArticleId" />
+                                        <button type="submit" class="btn btn-sm btn-warning">
+                                            @(article.Status == Article.ArticleStatus.Rejected ? "Resubmit" : "Submit for Approval")
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@functions {
+    string GetStatusBadgeClass(Article.ArticleStatus status)
+    {
+        return status switch
+        {
+            Article.ArticleStatus.Draft => "bg-secondary",
+            Article.ArticleStatus.Pending => "bg-warning",
+            Article.ArticleStatus.Approved => "bg-success",
+            Article.ArticleStatus.Rejected => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+}

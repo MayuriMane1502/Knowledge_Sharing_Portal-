@@ -1,0 +1,849 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Knowledge Sharing Portal</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/brands.min.css">
+
+    <style>
+        /* Theme Variables - LIGHT MODE AS DEFAULT */
+        :root {
+            --titlee-color: #212529;
+            --primary-color: #7b1fa2;
+            --secondary-color: #ba68c8;
+            --success-color: #689f38;
+            --danger-color: #d32f2f;
+            --warning-color: #fbc02d;
+            --info-color: #0288d1;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --body-bg: #ffffff;
+            --body-color: #212529;
+            --card-bg: #ffffff;
+            --card-border: #dee2e6;
+            --card-text: #212529;
+            --navbar-bg: #7b1fa2;
+            --footer-bg: #f8f9fa;
+            --footer-color: #6c757d;
+            --text-muted: #6c757d;
+            --text-light: #ffffff;
+            --sidebar-bg: #f8f9fa;
+            --sidebar-color: #212529;
+            --sidebar-hover: #e9ecef;
+            --input-bg: #ffffff;
+            --input-color: #212529;
+            --input-border: #ced4da;
+            --input-placeholder: #6c757d;
+            --input-focus-bg: #ffffff;
+            --primary-color-rgb: 123, 31, 162;
+        }
+
+        /* Dark Theme - Improved with gray text boxes and white input text */
+        [data-theme="dark"] {
+            --titlee-color: #f8f9fa;
+            --primary-color: #4dabf7;
+            --secondary-color: #868e96;
+            --success-color: #51cf66;
+            --danger-color: #ff6b6b;
+            --warning-color: #ffd43b;
+            --info-color: #339af0;
+            --light-color: #495057;
+            --dark-color: #f8f9fa;
+            --body-bg: #495057;
+            --body-color: #e9ecef;
+            --card-bg: #2d333b;
+            --card-border: #444c56;
+            --navbar-bg: #000000; /* Black navbar */
+            --footer-bg: #161b22;
+            --footer-color: #adb5bd;
+            --input-bg: #37404a; /* Gray background for inputs */
+            --input-color: #ffffff; /* White text in inputs */
+            --input-border: #495057; /* Gray border */
+            --input-placeholder: #adb5bd; /* Lighter gray for placeholders */
+            --input-focus-bg: #3c4550; /* Slightly lighter gray for focus */
+            --table-bg: #2d333b;
+            --table-color: #e9ecef;
+            --table-border: #444c56;
+            --link-color: #4dabf7;
+            --heading-color: #ffffff;
+            --primary-color-rgb: 77, 171, 247;
+            --card-text: #ffffff;
+        }
+
+        /* Blue Ocean Theme */
+        [data-theme="blue"] {
+            --titlee-color: #212529;
+            --primary-color: #1e88e5;
+            --secondary-color: #546e7a;
+            --success-color: #43a047;
+            --danger-color: #e53935;
+            --warning-color: #ffb300;
+            --info-color: #00acc1;
+            --body-bg: #e3f2fd;
+            --body-color: #1565c0;
+            --card-bg: #ffffff;
+            --card-border: #bbdefb;
+            --card-text: #1565c0;
+            --navbar-bg: #1565c0;
+            --footer-bg: #bbdefb;
+            --footer-color: #0d47a1;
+            --text-muted: #546e7a;
+            --text-light: #ffffff;
+            --sidebar-bg: #bbdefb;
+            --sidebar-color: #0d47a1;
+            --sidebar-hover: #90caf9;
+            --input-bg: #ffffff;
+            --input-color: #1565c0;
+            --input-border: #bbdefb;
+            --input-placeholder: #546e7a;
+            --input-focus-bg: #ffffff;
+            --primary-color-rgb: 30, 136, 229;
+        }
+
+        /* Forest Green Theme */
+        [data-theme="green"] {
+            --titlee-color: #212529;
+            --primary-color: #2e7d32;
+            --secondary-color: #4caf50;
+            --success-color: #388e3c;
+            --danger-color: #d32f2f;
+            --warning-color: #f57c00;
+            --info-color: #00796b;
+            --body-bg: #e8f5e8;
+            --body-color: #1b5e20;
+            --card-bg: #ffffff;
+            --card-border: #c8e6c9;
+            --card-text: #1b5e20;
+            --navbar-bg: #2e7d32;
+            --footer-bg: #c8e6c9;
+            --footer-color: #1b5e20;
+            --text-muted: #4caf50;
+            --text-light: #ffffff;
+            --sidebar-bg: #c8e6c9;
+            --sidebar-color: #1b5e20;
+            --sidebar-hover: #a5d6a7;
+            --input-bg: #ffffff;
+            --input-color: #1b5e20;
+            --input-border: #c8e6c9;
+            --input-placeholder: #4caf50;
+            --input-focus-bg: #ffffff;
+            --primary-color-rgb: 46, 125, 50;
+        }
+
+        /* Purple Dream Theme */
+        [data-theme="purple"] {
+            --titlee-color: #212529;
+            --primary-color: #7b1fa2;
+            --secondary-color: #ba68c8;
+            --success-color: #689f38;
+            --danger-color: #d32f2f;
+            --warning-color: #fbc02d;
+            --info-color: #0288d1;
+            --body-bg: #f3e5f5;
+            --body-color: #4a148c;
+            --card-bg: #ffffff;
+            --card-border: #e1bee7;
+            --card-text: #4a148c;
+            --navbar-bg: #7b1fa2;
+            --footer-bg: #e1bee7;
+            --footer-color: #4a148c;
+            --text-muted: #ba68c8;
+            --text-light: #ffffff;
+            --sidebar-bg: #e1bee7;
+            --sidebar-color: #4a148c;
+            --sidebar-hover: #ce93d8;
+            --input-bg: #ffffff;
+            --input-color: #4a148c;
+            --input-border: #e1bee7;
+            --input-placeholder: #ba68c8;
+            --input-focus-bg: #ffffff;
+            --primary-color-rgb: 123, 31, 162;
+        }
+
+        /* Professional Theme */
+        [data-theme="professional"] {
+            --titlee-color: #212529;
+            --primary-color: #2c3e50;
+            --secondary-color: #95a5a6;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --info-color: #3498db;
+            --body-bg: #ecf0f1;
+            --body-color: #2c3e50;
+            --card-bg: #ffffff;
+            --card-border: #bdc3c7;
+            --card-text: #2c3e50;
+            --navbar-bg: #2c3e50;
+            --footer-bg: #34495e;
+            --footer-color: #ecf0f1;
+            --text-muted: #95a5a6;
+            --text-light: #ffffff;
+            --sidebar-bg: #bdc3c7;
+            --sidebar-color: #2c3e50;
+            --sidebar-hover: #ecf0f1;
+            --input-bg: #ffffff;
+            --input-color: #2c3e50;
+            --input-border: #bdc3c7;
+            --input-placeholder: #95a5a6;
+            --input-focus-bg: #ffffff;
+            --primary-color-rgb: 44, 62, 80;
+        }
+
+        /* Form Control Styling for All Themes */
+        .form-control,
+        .form-select,
+        input[type="text"],
+        input[type="search"],
+        input[type="email"],
+        input[type="password"],
+        input[type="number"],
+        textarea {
+            background-color: var(--input-bg) !important;
+            color: var(--input-color) !important;
+            border-color: var(--input-border) !important;
+            transition: all 0.2s ease-in-out;
+        }
+
+            /* Placeholder Text Styling */
+            .form-control::placeholder {
+                color: var(--input-placeholder) !important;
+                opacity: 1 !important;
+            }
+
+            .form-control:-ms-input-placeholder {
+                color: var(--input-placeholder) !important;
+            }
+
+            .form-control::-ms-input-placeholder {
+                color: var(--input-placeholder) !important;
+            }
+
+            /* Focus States */
+            .form-control:focus,
+            .form-select:focus,
+            input[type="text"]:focus,
+            input[type="search"]:focus,
+            input[type="email"]:focus,
+            input[type="password"]:focus,
+            input[type="number"]:focus,
+            textarea:focus {
+                background-color: var(--input-focus-bg) !important;
+                color: var(--input-color) !important;
+                border-color: var(--primary-color) !important;
+                box-shadow: 0 0 0 0.2rem rgba(var(--primary-color-rgb), 0.25);
+            }
+
+        /* Input Group Styling */
+        .input-group-text {
+            background-color: var(--input-bg) !important;
+            border-color: var(--input-border) !important;
+            color: var(--input-color) !important;
+        }
+
+        /* Select Dropdown Styling */
+        .form-select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%236c757d' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+        }
+
+        [data-theme="dark"] .form-select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23adb5bd' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+        }
+
+        /* SIDEBAR STYLING */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 280px;
+            height: 100vh;
+            background-color: var(--sidebar-bg);
+            color: var(--sidebar-color);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 3px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+
+            .sidebar.open {
+                left: 0;
+            }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .sidebar-item {
+            padding: 0.75rem 1.5rem;
+            color: var(--sidebar-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+            .sidebar-item:hover {
+                background-color: var(--sidebar-hover);
+                border-left-color: var(--primary-color);
+                color: var(--sidebar-color);
+            }
+
+            .sidebar-item.active {
+                background-color: var(--primary-color);
+                color: var(--text-light);
+                border-left-color: var(--primary-color);
+            }
+
+            .sidebar-item i {
+                width: 20px;
+                margin-right: 0.75rem;
+            }
+
+        .sidebar-divider {
+            height: 1px;
+            background-color: var(--card-border);
+            margin: 1rem 0;
+        }
+
+        .sidebar-dropdown .dropdown-menu {
+            position: static !important;
+            transform: none !important;
+            background-color: var(--sidebar-bg);
+            border: none;
+            box-shadow: none;
+            padding: 0;
+        }
+
+        .sidebar-dropdown .dropdown-item {
+            padding: 0.5rem 1.5rem 0.5rem 3rem;
+            color: var(--sidebar-color);
+        }
+
+            .sidebar-dropdown .dropdown-item:hover {
+                background-color: var(--sidebar-hover);
+                color: var(--sidebar-color);
+            }
+
+        /* MAIN CONTENT ADJUSTMENT */
+        .main-content {
+            margin-left: 0;
+            transition: margin-left 0.3s ease;
+        }
+
+            .main-content.sidebar-open {
+                margin-left: 280px;
+            }
+
+        /* OVERLAY FOR MOBILE */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 999;
+            display: none;
+        }
+
+            .sidebar-overlay.show {
+                display: block;
+            }
+
+        /* MENU TOGGLE BUTTON */
+        .menu-toggle {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 1.25rem;
+            padding: 0.5rem;
+            margin-right: 1rem;
+        }
+
+        /* RESPONSIVE DESIGN */
+        @@media (max-width: 768px) {
+            .main-content.sidebar-open {
+                margin-left: 0;
+            }
+
+            .sidebar.open {
+                width: 280px;
+            }
+        }
+
+        /* Apply Theme Variables */
+        body {
+            background-color: var(--body-bg);
+            color: var(--body-color);
+            transition: all 0.3s ease;
+            margin: 0;
+            padding: 0;
+            height: 100%;
+        }
+
+        .navbar {
+            background-color: var(--navbar-bg) !important;
+        }
+
+        /* CARD STYLING - FIXED FOR DARK MODE */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            transition: all 0.3s ease;
+            color: var(--card-text);
+        }
+
+        .card-body {
+            color: var(--card-text);
+        }
+
+        .card-title,
+        .card-text {
+            color: var(--card-text);
+        }
+
+        .card-header {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        /* Rest of your existing theme styles remain the same */
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: var(--text-light);
+        }
+
+        .text-primary {
+            color: var(--primary-color) !important;
+        }
+
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        .content {
+            flex: 1;
+        }
+
+        /* Footer styling */
+        footer {
+            background-color: #1f1f1f; /* Dark blue/purple tone */
+            color: #ffffff;
+            text-align: center;
+            padding: 20px 0;
+            width: 100%;
+            position: relative;
+            bottom: 0;
+        }
+
+            footer .footer-container {
+                max-width: 1200px;
+                margin: 0 auto;
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                align-items: center;
+                padding: 0 20px;
+            }
+
+            footer .footer-column {
+                flex: 1 1 250px;
+                margin: 10px;
+            }
+
+            footer h3 {
+                margin-bottom: 10px;
+                color: whitesmoke;
+            }
+
+            footer a {
+                color: #ffffff;
+                text-decoration: none;
+            }
+
+                footer a:hover {
+                    color: #ffd32a;
+                }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: 20px;
+            border-top: 1px solid #444;
+            padding-top: 10px;
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        /* Smooth transitions */
+        * {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        /* Black navbar utility for dark mode */
+        .bg-black {
+            background-color: #000000 !important;
+        }
+
+        /* Ensure navbar stays black in dark mode */
+        [data-theme="dark"] .navbar {
+            background-color: #000000 !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h5 class="mb-0">
+                <i class="fas fa-bars me-2"></i>Menu
+            </h5>
+        </div>
+        <div class="sidebar-menu">
+            <!-- Main Navigation -->
+            <a class="sidebar-item" asp-controller="Articles" asp-action="Index">
+                <i class="fas fa-newspaper"></i>All Articles
+            </a>
+
+            @if (User.Identity.IsAuthenticated)
+            {
+                <a class="sidebar-item" asp-controller="Articles" asp-action="MyArticles">
+                    <i class="fas fa-file-alt"></i>My Articles
+                </a>
+
+                <a class="sidebar-item" asp-controller="Articles" asp-action="Create">
+                    <i class="fas fa-edit"></i>Write Article
+                </a>
+
+                <!-- Admin Section -->
+                @if (User.IsInRole("Admin"))
+                {
+                    <div class="sidebar-divider"></div>
+                    <h6 class="sidebar-item text-muted small text-uppercase fw-bold">
+                        <i class="fas fa-cog"></i>Admin
+                    </h6>
+
+                    <a class="sidebar-item" asp-controller="Admin" asp-action="Dashboard">
+                        <i class="fas fa-tachometer-alt"></i>Dashboard
+                    </a>
+                    <a class="sidebar-item" asp-controller="Admin" asp-action="Users">
+                        <i class="fas fa-users"></i>Manage Users
+                    </a>
+                    <a class="sidebar-item" asp-controller="Admin" asp-action="Roles">
+                        <i class="fas fa-user-tag"></i>Manage Roles
+                    </a>
+                    <a class="sidebar-item" asp-controller="Admin" asp-action="UserAnalytics">
+                        <i class="fas fa-chart-bar"></i>User Analytics
+                    </a>
+                }
+            }
+        </div>
+    </div>
+
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-primary border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <!-- Menu Toggle Button -->
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <i class="fas fa-share-alt"></i> Knowledge Portal
+                </a>
+
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <!-- Main nav items moved to sidebar -->
+                    </ul>
+                    <ul class="navbar-nav">
+                        <!-- Theme Switcher -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="themeDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-palette"></i>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="themeDropdown">
+                                <li><h6 class="dropdown-header">Theme</h6></li>
+                                <li>
+                                    <a class="dropdown-item theme-option active" href="#" data-theme="default">
+                                        <i class="fas fa-sun me-2"></i>Light Mode
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item theme-option" href="#" data-theme="dark">
+                                        <i class="fas fa-moon me-2"></i>Dark Mode
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item theme-option" href="#" data-theme="blue">
+                                        <i class="fas fa-droplet me-2"></i>Blue Ocean
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item theme-option" href="#" data-theme="green">
+                                        <i class="fas fa-leaf me-2"></i>Forest Green
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item theme-option" href="#" data-theme="purple">
+                                        <i class="fas fa-gem me-2"></i>Purple Dream
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item theme-option" href="#" data-theme="professional">
+                                        <i class="fas fa-briefcase me-2"></i>Professional
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <!-- User Profile Dropdown -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-user-circle me-2" style="font-size: 1.2rem;"></i>
+                                    <span id="userDisplayName">@User.Identity.Name</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                    <!-- My Profile -->
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Account" asp-action="Profile">
+                                            <i class="fas fa-user me-2"></i>My Profile
+                                        </a>
+                                    </li>
+
+                                    
+
+                                    <!-- My Activity -->
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Articles" asp-action="MyArticles">
+                                            <i class="fas fa-clock me-2"></i>My Activity
+                                        </a>
+                                    </li>
+
+                                    <li><hr class="dropdown-divider"></li>
+
+                                    <!-- Logout -->
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                            <button type="submit" class="dropdown-item btn btn-link">
+                                                <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Register">Register</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Login">Login</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="main-content" id="mainContent">
+        <div class="container">
+            <main role="main" class="pb-3">
+                @RenderBody()
+            </main>
+        </div>
+
+        <footer>
+            <div class="footer-container">
+                <div class="footer-column">
+                    <h3>About Us</h3>
+                    <p>
+                        The <strong>Knowledge Sharing Portal</strong> is a collaborative platform designed to help professionals and learners share insights, articles, and best practices across various domains.
+                        
+                    </p>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <a href="#">Home</a><br>
+                    <a href="#">Services</a><br>
+                    <a href="#">Contact</a><br>
+                    <a href="#">Privacy Policy</a>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Contact</h3>
+                    <p>
+                        Email: info@example.com<br>
+                        Phone: +91 9876543210
+                    </p>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                &copy; 2025 Knowledge Sharing Portal | All Rights Reserved
+            </div>
+        </footer>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Sidebar functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.getElementById('menuToggle');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            const mainContent = document.getElementById('mainContent');
+
+            // Toggle sidebar
+            menuToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('open');
+                sidebarOverlay.classList.toggle('show');
+                mainContent.classList.toggle('sidebar-open');
+            });
+
+            // Close sidebar when clicking overlay
+            sidebarOverlay.addEventListener('click', function() {
+                sidebar.classList.remove('open');
+                sidebarOverlay.classList.remove('show');
+                mainContent.classList.remove('sidebar-open');
+            });
+
+            // Close sidebar when clicking on a menu item (mobile)
+            if (window.innerWidth <= 768) {
+                const sidebarItems = document.querySelectorAll('.sidebar-item');
+                sidebarItems.forEach(item => {
+                    item.addEventListener('click', function() {
+                        sidebar.classList.remove('open');
+                        sidebarOverlay.classList.remove('show');
+                        mainContent.classList.remove('sidebar-open');
+                    });
+                });
+            }
+
+            // Theme Management - LIGHT MODE AS DEFAULT
+            initializeTheme();
+
+            // Theme switcher functionality
+            const themeOptions = document.querySelectorAll('.theme-option');
+            themeOptions.forEach(option => {
+                option.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const theme = this.getAttribute('data-theme');
+                    setTheme(theme);
+
+                    // Update active state
+                    themeOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        });
+
+        // Function to initialize theme - DEFAULT TO LIGHT MODE
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('knowledgePortalTheme') || 'default';
+            setTheme(savedTheme);
+
+            const themeOptions = document.querySelectorAll('.theme-option');
+            themeOptions.forEach(option => {
+                if (option.getAttribute('data-theme') === savedTheme) {
+                    option.classList.add('active');
+                } else {
+                    option.classList.remove('active');
+                }
+            });
+
+            updateThemeName(savedTheme);
+        }
+
+        // Function to set theme
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('knowledgePortalTheme', theme);
+            updateThemeName(theme);
+            updateNavbarForTheme(theme);
+        }
+
+        // Function to update theme name display
+        function updateThemeName(theme) {
+            const themeNames = {
+                'default': 'Light Mode',
+                'dark': 'Dark Mode',
+                'blue': 'Blue Ocean',
+                'green': 'Forest Green',
+                'purple': 'Purple Dream',
+                'professional': 'Professional'
+            };
+
+            const themeDisplay = document.getElementById('currentTheme');
+            if (themeDisplay) {
+                themeDisplay.textContent = themeNames[theme] || 'Light Mode';
+            }
+        }
+
+        // Function to update navbar based on theme
+        function updateNavbarForTheme(theme) {
+            const navbar = document.querySelector('.navbar');
+            navbar.classList.remove('navbar-dark', 'navbar-light');
+            navbar.classList.remove('bg-primary', 'bg-dark', 'bg-light', 'bg-black');
+
+            switch(theme) {
+                case 'dark':
+                    navbar.classList.add('navbar-dark', 'bg-black');
+                    navbar.style.backgroundColor = '#000000';
+                    break;
+                case 'blue':
+                    navbar.classList.add('navbar-dark', 'bg-primary');
+                    navbar.style.backgroundColor = '';
+                    break;
+                case 'green':
+                    navbar.classList.add('navbar-dark', 'bg-primary');
+                    navbar.style.backgroundColor = '';
+                    break;
+                case 'purple':
+                    navbar.classList.add('navbar-dark', 'bg-primary');
+                    navbar.style.backgroundColor = '';
+                    break;
+                case 'professional':
+                    navbar.classList.add('navbar-dark', 'bg-dark');
+                    navbar.style.backgroundColor = '';
+                    break;
+                default:
+                    navbar.classList.add('navbar-dark', 'bg-primary');
+                    navbar.style.backgroundColor = '';
+                    break;
+            }
+        }
+    </script>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

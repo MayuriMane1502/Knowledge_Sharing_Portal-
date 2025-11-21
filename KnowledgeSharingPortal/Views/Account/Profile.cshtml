@@ -1,0 +1,73 @@
+﻿@model KnowledgeSharingPortal.Models.ViewModels.UserProfileViewModel
+
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+@if (TempData["ModelErrors"] != null)
+{
+    <div class="alert alert-warning">@TempData["ModelErrors"]</div>
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="container mt-4">
+    <form asp-action="Profile" method="post">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <input asp-for="CreatedAt" type="hidden" />
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label asp-for="FirstName" class="form-label"></label>
+                    <input asp-for="FirstName" type="text" class="form-control" />
+                    <span asp-validation-for="FirstName" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label asp-for="LastName" class="form-label"></label>
+                    <input asp-for="LastName" type="text" class="form-control" />
+                    <span asp-validation-for="LastName" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" type="email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+
+        @* <div class="form-group mb-3">
+            <label class="form-label">Member Since</label>
+            <input class="form-control" value="@Model.CreatedAt.ToString("MMMM dd, yyyy")" readonly />
+        </div> *@
+        <input asp-for="CreatedAt" type="hidden" />
+        <div class="form-group mb-3">
+            <label class="form-label">Member Since</label>
+            <input class="form-control" value="@Model.CreatedAt.ToString("MMMM dd, yyyy")" readonly />
+        </div>
+
+
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">Update Profile</button>
+            <a asp-controller="Articles" asp-action="Index" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,38 @@
+﻿@{
+    ViewData["Title"] = "Debug Information";
+}
+
+<div class="container">
+    <h1>Debug Information</h1>
+
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Authentication</h5>
+            <p><strong>Is Authenticated:</strong> @ViewBag.IsAuthenticated</p>
+            <p><strong>User ID:</strong> @ViewBag.UserId</p>
+        </div>
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-body">
+            <h5 class="card-title">Database</h5>
+            <p><strong>Database Connected:</strong> @ViewBag.DatabaseConnected</p>
+            <p><strong>Total Articles:</strong> @ViewBag.ArticleCount</p>
+            <p><strong>Total Comments:</strong> @ViewBag.CommentCount</p>
+        </div>
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-body">
+            <h5 class="card-title">Test Comment Form</h5>
+            <form asp-action="AddComment" method="post">
+                <input type="hidden" name="articleId" value="1" /> <!-- Change to an existing article ID -->
+                <div class="mb-3">
+                    <label for="commentText" class="form-label">Test Comment:</label>
+                    <textarea name="commentText" class="form-control" rows="3" placeholder="Test comment"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Test Post Comment</button>
+            </form>
+        </div>
+    </div>
+</div>
